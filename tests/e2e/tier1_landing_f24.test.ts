@@ -438,4 +438,31 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       );
     }
   });
+
+  it('F24-T1-11: Microsoft Clarity snippet contract (single load, ID shape, docs parity)', () => {
+    assert.match(
+      built.builtHtml,
+      /https:\/\/www\.clarity\.ms\/tag\//,
+      'Built index.html must load the Microsoft Clarity snippet',
+    );
+
+    const invocations = [...built.builtHtml.matchAll(/"clarity"\s*,\s*"script"\s*,\s*"([a-z0-9]+)"/g)];
+    assert.equal(invocations.length, 1, 'Built index.html must invoke the Clarity loader exactly once');
+    assert.match(
+      invocations[0][1],
+      /^[a-z0-9]{10}$/,
+      `Clarity Project ID must be 10 lowercase alphanumerics, got "${invocations[0][1]}"`,
+    );
+
+    const sourceHtml = readText(path.join(LANDING_ROOT, 'index.html'));
+    assert.match(sourceHtml, /clarity\.ms\/tag\//, 'index.html must keep the Microsoft Clarity snippet');
+
+    const prerender = readText(path.join(LANDING_ROOT, 'scripts', 'prerender-docs.mjs'));
+    assert.match(prerender, /CLARITY_SNIPPET/, 'prerender-docs.mjs must inject the Clarity snippet into the docs pages');
+    assert.match(
+      prerender,
+      /readFileSync\(path\.join\(DIST, 'index\.html'\)/,
+      'prerender-docs.mjs must reuse dist/index.html as the single source of the Clarity snippet',
+    );
+  });
 });

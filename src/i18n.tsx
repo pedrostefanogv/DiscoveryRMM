@@ -465,14 +465,17 @@ const translations = {
           {
             heading: '1. Escopo desta página institucional',
             paragraphs: [
-              'Este endereço (pedrostefanogv.github.io/DiscoveryRMM/) é uma landing page estática e informativa de código aberto. Ela não opera servidores de aplicação, não cria contas de usuário e não coleta telemetria de uso.',
+              'Este endereço (pedrostefanogv.github.io/DiscoveryRMM/) é uma landing page estática e informativa de código aberto. Ela não opera servidores de aplicação, não cria contas de usuário, não possui formulários e não coleta dados de instâncias self-hosted. A única medição de audiência deste site é a ferramenta de análise descrita na seção 2.',
             ],
           },
           {
             heading: '2. Dados tratados durante a navegação neste site',
             paragraphs: [
-              'Não utilizamos cookies de rastreamento, pixels de publicidade ou ferramentas de analytics de terceiros.',
-              'Armazenamos exclusivamente a preferência de idioma da interface (chave "discoveryrmm-language" no localStorage do navegador) para preservar sua escolha entre visitas.',
+              'Este site utiliza o Microsoft Clarity (clarity.ms), ferramenta de análise de uso da Microsoft, para entender como os visitantes percorrem a página por meio de mapas de calor e gravações de sessão. O Clarity registra interações (cliques, rolagem e movimento do mouse) e dados técnicos do navegador e do dispositivo, como endereço IP, tipo de navegador, sistema operacional e resolução de tela. Como esta página não tem formulários nem login, não há dados digitados pelo visitante a capturar.',
+              'O Clarity grava cookies próprios do domínio do site (_clck, com validade de cerca de um ano, e _clsk, de cerca de um dia) para identificar a sessão e agregar cliques. Não há cookies de publicidade nem venda de dados a terceiros.',
+              'A base legal desse tratamento é o legítimo interesse (LGPD, Art. 7º, IX) na melhoria do conteúdo e da experiência de navegação do projeto, de forma agregada e sem finalidade publicitária. Os dados são processados pela Microsoft conforme a Declaração de Privacidade da empresa (privacy.microsoft.com/privacystatement) e os prazos de retenção por ela definidos.',
+              'Para se opor a essa medição, você pode bloquear o domínio clarity.ms com extensões de bloqueio de conteúdo, filtros de rede/DNS ou bloqueio de cookies de terceiros no navegador — a página continua funcionando normalmente sem o script.',
+              'Armazenamos também, apenas no seu navegador, a preferência de idioma da interface (chave "discoveryrmm-language") e a preferência de tema (chave "discoveryrmm-color-scheme"), para preservar suas escolhas entre visitas.',
               'A hospedagem estática no GitHub Pages e o carregamento de fontes via Google Fonts podem gerar logs técnicos padrão de acesso (como endereço IP e User-Agent) diretamente junto aos respectivos provedores de infraestrutura.',
             ],
           },
@@ -974,14 +977,17 @@ const translations = {
           {
             heading: '1. Scope of this institutional website',
             paragraphs: [
-              'This site (pedrostefanogv.github.io/DiscoveryRMM/) is a static, open-source informational landing page. It does not run application servers, create user accounts, or collect usage telemetry.',
+              'This site (pedrostefanogv.github.io/DiscoveryRMM/) is a static, open-source informational landing page. It does not run application servers, create user accounts, host forms, or collect data from self-hosted deployments. The only audience measurement on this site is the analytics tool described in section 2.',
             ],
           },
           {
             heading: '2. Data processed while browsing this website',
             paragraphs: [
-              'We do not use tracking cookies, advertising pixels, or third-party analytics scripts.',
-              'We store only your UI language preference ("discoveryrmm-language" in browser localStorage) to remember your selection across visits.',
+              'This site uses Microsoft Clarity (clarity.ms), Microsoft’s usage-analytics tool, to understand how visitors move through the page through heatmaps and session recordings. Clarity records interactions (clicks, scrolling, and mouse movement) and technical browser/device data such as IP address, browser type, operating system, and screen resolution. Because this page has no forms and no login, there is no visitor-entered data to capture.',
+              'Clarity sets first-party cookies on this site’s domain (_clck, valid for about one year, and _clsk, about one day) to identify the session and aggregate clicks. There are no advertising cookies and no sale of data to third parties.',
+              'The legal basis for this processing is legitimate interest (LGPD, Art. 7, IX) in improving the project’s content and browsing experience, in aggregate form and without any advertising purpose. Data is processed by Microsoft under its Privacy Statement (privacy.microsoft.com/privacystatement) and the retention periods it defines.',
+              'To object to this measurement, you can block the clarity.ms domain with content blockers, network/DNS filters, or third-party cookie blocking in your browser — the page works normally without the script.',
+              'We also store, only in your browser, your UI language preference ("discoveryrmm-language") and your theme preference ("discoveryrmm-color-scheme") to remember your choices across visits.',
               'Static hosting on GitHub Pages and font delivery via Google Fonts may generate standard infrastructure access logs (such as IP address and User-Agent) governed by those providers.',
             ],
           },

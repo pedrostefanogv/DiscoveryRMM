@@ -14,6 +14,7 @@ Esta aplicação apresenta o produto DiscoveryRMM de forma institucional e técn
 - visão de arquitetura e stack tecnológica (.NET 10, PostgreSQL, NATS JetStream, Go/Wails v3, React 19)
 - canais de release e orientações iniciais de instalação (Linux Server)
 - páginas legais bilíngues (`#/privacy` — LGPD e `#/terms` — Termos de Uso)
+- medição de audiência com Microsoft Clarity, divulgada nessa mesma Política de Privacidade (sem cookies de publicidade)
 - links para o servidor principal, agente e documentação
 
 ## O que existe neste repositório

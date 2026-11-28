@@ -18,6 +18,7 @@ import LegalPage from './components/LegalPage/LegalPage';
  */
 const DocsPage = lazy(() => import('./components/DocsPage/DocsPage'));
 import Footer from './components/Footer/Footer';
+import AnalyticsTags from './components/Analytics/AnalyticsTags';
 
 function App() {
   const { route, docSection, text } = useI18n();
@@ -32,6 +33,7 @@ function App() {
 
   return (
     <div className="app" id="top">
+      <AnalyticsTags />
       <a href="#main-content" className="skip-link">
         {text.common.skipToContent}
       </a>

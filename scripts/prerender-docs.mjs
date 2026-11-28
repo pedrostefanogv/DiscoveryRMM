@@ -59,6 +59,32 @@ function block(b, prefix) {
   return '';
 }
 
+// Snippet do Microsoft Clarity: a fonte única é o dist/index.html já gerado pelo
+// vite, para que o Project ID nunca divirja entre a home e as páginas de docs.
+const CLARITY_SNIPPET = (() => {
+  let homeHtml;
+  try {
+    homeHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  } catch (error) {
+    console.warn(
+      '[prerender-docs] aviso: dist/index.html indisponivel (' + (error?.code ?? 'erro') +
+        '); as paginas de docs ficarao sem o Microsoft Clarity',
+    );
+    return '';
+  }
+
+  // Varre os blocos <script> um a um: um regex solto a partir do primeiro
+  // <script> engoliria o JSON-LD, que vem antes do snippet no <head>.
+  const blocks = homeHtml.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? [];
+  const snippet = blocks.find((block) => block.includes('clarity.ms'));
+  if (!snippet) {
+    console.warn('[prerender-docs] aviso: snippet do Microsoft Clarity nao encontrado em dist/index.html');
+    return '';
+  }
+
+  return snippet;
+})();
+
 const STYLE = ':root{color-scheme:light dark;--bg:#0d1117;--fg:#e6edf3;--muted:#9aa7b4;--card:#161b22;--border:#30363d;--accent:#22d3ee}' +
   '@media (prefers-color-scheme:light){:root{--bg:#fff;--fg:#1f2937;--muted:#556070;--card:#f6f8fa;--border:#d8dee4;--accent:#0e7490}}' +
   'body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
@@ -112,7 +138,7 @@ function page(o) {
     '<link rel="alternate" hreflang="en-US" href="' + ORIGIN + enPath + '">',
     '<link rel="alternate" hreflang="x-default" href="' + ORIGIN + ptPath + '">',
     '<meta property="og:type" content="article">', '<meta property="og:title" content="' + esc(title) + '">',
-    '<meta property="og:description" content="' + esc(description) + '">', '<style>' + STYLE + '</style>', '</head>', '<body>', '<div class="wrap">',
+    '<meta property="og:description" content="' + esc(description) + '">', '<style>' + STYLE + '</style>', CLARITY_SNIPPET, '</head>', '<body>', '<div class="wrap">',
     '<nav class="toc" aria-label="' + esc(o.content.ui.portalTitle) + '">',
     '<a class="top" href="' + o.homePath + '">' + (isPt ? 'Voltar ao site' : 'Back to site') + '</a>',
     '<a class="top" href="' + otherLang + '">' + (isPt ? 'English version' : 'Versão em português') + '</a>',
