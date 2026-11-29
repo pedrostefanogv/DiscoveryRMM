@@ -465,4 +465,68 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       'prerender-docs.mjs must reuse dist/index.html as the single source of the Clarity snippet',
     );
   });
+
+  it('F24-T1-12: Google Tag Manager snippet contract (single load, container ID shape, docs parity)', () => {
+    assert.match(
+      built.builtHtml,
+      /https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=/,
+      'Built index.html must load the Google Tag Manager container loader',
+    );
+
+    // O snippet monta a URL por concatenacao ('...gtm.js?id=' + i + dl), entao o ID
+    // nunca aparece colado ao '?id='. Contamos as chamadas do loader e checamos o ID
+    // separadamente como o ultimo argumento da IIFE.
+    const loaderCalls = [...built.builtHtml.matchAll(/googletagmanager\.com\/gtm\.js\?id=/g)];
+    assert.equal(loaderCalls.length, 1, 'Built index.html must invoke the GTM loader exactly once');
+
+    const containerIds = [...built.builtHtml.matchAll(/['"](GTM-[A-Z0-9]{4,})['"]/g)];
+    assert.equal(containerIds.length, 1, 'Built index.html must reference exactly one GTM container ID');
+    assert.match(
+      containerIds[0][1],
+      /^GTM-[A-Z0-9]{6,}$/,
+      `GTM container ID must match GTM-XXXXXX shape, got "${containerIds[0][1]}"`,
+    );
+    assert.equal(containerIds[0][1], 'GTM-T8PF2DQF', 'GTM container ID must remain GTM-T8PF2DQF');
+
+    assert.match(
+      built.builtHtml,
+      /['"]gtm\.start['"]:\s*new Date\(\)\.getTime\(\),\s*event:\s*['"]gtm\.js['"]/,
+      'Built index.html must seed dataLayer with the gtm.start bootstrap before loading the container',
+    );
+
+    const sourceHtml = readText(path.join(LANDING_ROOT, 'index.html'));
+    assert.match(sourceHtml, /googletagmanager\.com\/gtm\.js\?id=/, 'index.html must keep the GTM snippet');
+
+    const prerender = readText(path.join(LANDING_ROOT, 'scripts', 'prerender-docs.mjs'));
+    assert.match(prerender, /GTM_SNIPPET/, 'prerender-docs.mjs must inject the GTM snippet into the docs pages');
+    assert.match(
+      prerender,
+      /googletagmanager\.com\/gtm\.js/,
+      'prerender-docs.mjs must source the GTM snippet from dist/index.html',
+    );
+  });
+
+  it('F24-T1-13: measurement tags are disclosed in the LGPD privacy policy (both languages)', () => {
+    const i18n = readText(path.join(LANDING_ROOT, 'src', 'i18n.tsx'));
+    assert.match(
+      i18n,
+      /googletagmanager\.com/,
+      'Privacy policy must disclose the Google Tag Manager domain',
+    );
+    assert.match(
+      i18n,
+      /GTM-T8PF2DQF/,
+      'Privacy policy must name the GTM container ID',
+    );
+    assert.match(
+      i18n,
+      /clarity\.ms/,
+      'Privacy policy must keep disclosing Microsoft Clarity',
+    );
+    assert.doesNotMatch(
+      i18n,
+      /The only audience measurement on this site is the analytics tool/,
+      'Privacy policy must not claim Clarity is the sole measurement tool now that GTM is installed',
+    );
+  });
 });

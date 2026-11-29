@@ -60,6 +60,29 @@
     <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
+    <!--
+      Google Tag Manager — container GTM-T8PF2DQF.
+      O snippet roda o mais cedo possivel no <head>, fora do React, para nao
+      perder o inicio da sessao; e copiado para as paginas de docs por
+      scripts/prerender-docs.mjs. O container e apenas o carregador: as tags
+      (por exemplo, uma tag de configuracao GA4) sao publicadas dentro do
+      painel do GTM. A divulgacao ao visitante fica na Politica de Privacidade
+      (#/privacidade).
+    -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-T8PF2DQF');
+    </script>
+    <!-- End Google Tag Manager -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
