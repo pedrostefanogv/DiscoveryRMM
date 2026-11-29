@@ -473,25 +473,30 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       'Built index.html must load the Google Tag Manager container loader',
     );
 
-    // O snippet monta a URL por concatenacao ('...gtm.js?id=' + i + dl), entao o ID
-    // nunca aparece colado ao '?id='. Contamos as chamadas do loader e checamos o ID
-    // separadamente como o ultimo argumento da IIFE.
-    const loaderCalls = [...built.builtHtml.matchAll(/googletagmanager\.com\/gtm\.js\?id=/g)];
+    // Formato novo do snippet do GTM (painel "Instalar manualmente"): bloco unico
+    // com o loader do container e o bootstrap do dataLayer/gtag, sem gtag('config')
+    // e sem o iframe <noscript> da versao antiga.
+    const loaderCalls = [...built.builtHtml.matchAll(/<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=([^"]+)"><\/script>/g)];
     assert.equal(loaderCalls.length, 1, 'Built index.html must invoke the GTM loader exactly once');
-
-    const containerIds = [...built.builtHtml.matchAll(/['"](GTM-[A-Z0-9]{4,})['"]/g)];
-    assert.equal(containerIds.length, 1, 'Built index.html must reference exactly one GTM container ID');
     assert.match(
-      containerIds[0][1],
+      loaderCalls[0][1],
       /^GTM-[A-Z0-9]{6,}$/,
-      `GTM container ID must match GTM-XXXXXX shape, got "${containerIds[0][1]}"`,
+      `GTM container ID must match GTM-XXXXXX shape, got "${loaderCalls[0][1]}"`,
     );
-    assert.equal(containerIds[0][1], 'GTM-T8PF2DQF', 'GTM container ID must remain GTM-T8PF2DQF');
+    assert.equal(loaderCalls[0][1], 'GTM-T8PF2DQF', 'GTM container ID must remain GTM-T8PF2DQF');
 
+    // O bootstrap precisa vir junto do loader, senao o container nao inicializa.
     assert.match(
       built.builtHtml,
-      /['"]gtm\.start['"]:\s*new Date\(\)\.getTime\(\),\s*event:\s*['"]gtm\.js['"]/,
-      'Built index.html must seed dataLayer with the gtm.start bootstrap before loading the container',
+      /window\.dataLayer\s*=\s*window\.dataLayer\s*\|\|\s*\[\];[\s\S]{0,200}gtag\(['"]js['"],\s*new Date\(\)\)/,
+      'Built index.html must keep the dataLayer/gtag bootstrap next to the GTM loader',
+    );
+
+    // Google: "Nao inclua mais de uma tag do Google em cada pagina".
+    assert.equal(
+      [...built.builtHtml.matchAll(/googletagmanager\.com\/gtm\.js/g)].length,
+      1,
+      'Built index.html must not contain more than one Google tag',
     );
 
     const sourceHtml = readText(path.join(LANDING_ROOT, 'index.html'));
@@ -503,6 +508,18 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       prerender,
       /googletagmanager\.com\/gtm\.js/,
       'prerender-docs.mjs must source the GTM snippet from dist/index.html',
+    );
+    // O snippet do GTM tem DOIS <script> (loader + bootstrap). A extracao precisa
+    // devolver o intervalo contiguo dos dois, senao as docs ficam com metade dele.
+    assert.match(
+      prerender,
+      /function findSnippetSpan\(/,
+      'prerender-docs.mjs must extract the multi-script GTM snippet as a contiguous span',
+    );
+    assert.match(
+      prerender,
+      /SCRIPT_BLOCKS\.slice\(first, last \+ 1\)/,
+      'prerender-docs.mjs must join every <script> belonging to the GTM snippet',
     );
   });
 

@@ -62,26 +62,19 @@
 
     <!--
       Google Tag Manager — container GTM-T8PF2DQF.
-      O snippet roda o mais cedo possivel no <head>, fora do React, para nao
-      perder o inicio da sessao; e copiado para as paginas de docs por
-      scripts/prerender-docs.mjs. O container e apenas o carregador: as tags
-      (por exemplo, uma tag de configuracao GA4) sao publicadas dentro do
-      painel do GTM. A divulgacao ao visitante fica na Politica de Privacidade
-      (#/privacidade).
+      Snippet oficial exatamente como o painel do Google fornece em "Instalar
+      manualmente" (formato novo, de bloco unico). Roda logo apos a abertura do
+      <head>, fora do React, para nao perder o inicio da sessao, e e copiado
+      para as paginas de docs por scripts/prerender-docs.mjs.
+      Nao incluir mais de uma tag do Google por pagina.
+      A divulgacao ao visitante fica na Politica de Privacidade (#/privacidade).
     -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T8PF2DQF"></script>
     <script>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, 'script', 'dataLayer', 'GTM-T8PF2DQF');
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
     </script>
-    <!-- End Google Tag Manager -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

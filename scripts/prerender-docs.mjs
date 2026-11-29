@@ -78,21 +78,37 @@ const HOME_HTML = (() => {
 // <script> engoliria o JSON-LD, que vem antes dos snippets no <head>.
 const SCRIPT_BLOCKS = HOME_HTML.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? [];
 
-function findSnippet(marker, label) {
-  const snippet = SCRIPT_BLOCKS.find((block) => block.includes(marker));
-  if (!snippet) {
+// O snippet do GTM no formato novo e um BLOCO UNICO de HTML que contem DOIS
+// <script>: o loader do container (src=...gtm.js?id=...) e o bootstrap do
+// dataLayer/gtag. Precisamos copiar os dois juntos e na ordem original, senao a
+// pagina de docs fica so com o loader (ou so com o bootstrap) e o container nao
+// inicializa. Por isso devolvemos [primeiro, ultimo] indices dos blocos que
+// casam com o marcador, e montamos um unico recorte contiguo.
+function findSnippetSpan(markers, label) {
+  const list = Array.isArray(markers) ? markers : [markers];
+  const matched = SCRIPT_BLOCKS
+    .map((block, index) => ({ block, index }))
+    .filter(({ block }) => list.some((marker) => block.includes(marker)));
+
+  if (!matched.length) {
     console.warn('[prerender-docs] aviso: snippet do ' + label + ' nao encontrado em dist/index.html');
     return '';
   }
-  return snippet;
+
+  const first = matched[0].index;
+  const last = matched[matched.length - 1].index;
+  return SCRIPT_BLOCKS.slice(first, last + 1).join('\n    ');
 }
 
-const CLARITY_SNIPPET = findSnippet('clarity.ms', 'Microsoft Clarity');
+const CLARITY_SNIPPET = findSnippetSpan('clarity.ms', 'Microsoft Clarity');
 
-// Google Tag Manager: o loader do container (gtm.js) e copiado junto com o
-// snippet do Clarity. Cada pagina prerenderizada recebe o snippet uma unica vez,
-// entao nao ha carregamento duplicado do container.
-const GTM_SNIPPET = findSnippet('googletagmanager.com/gtm.js', 'Google Tag Manager');
+// Google Tag Manager: loader + bootstrap do dataLayer, copiados juntos como um
+// unico bloco. Cada pagina prerenderizada recebe o snippet uma unica vez, entao
+// nao ha carregamento duplicado do container.
+const GTM_SNIPPET = findSnippetSpan(
+  ['googletagmanager.com/gtm.js', 'window.dataLayer'],
+  'Google Tag Manager',
+);
 
 const STYLE = ':root{color-scheme:light dark;--bg:#0d1117;--fg:#e6edf3;--muted:#9aa7b4;--card:#161b22;--border:#30363d;--accent:#22d3ee}' +
   '@media (prefers-color-scheme:light){:root{--bg:#fff;--fg:#1f2937;--muted:#556070;--card:#f6f8fa;--border:#d8dee4;--accent:#0e7490}}' +
