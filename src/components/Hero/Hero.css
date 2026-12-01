@@ -259,18 +259,6 @@
   box-shadow: 0 2px 8px var(--shadow-soft);
 }
 
-.hero__preview-theme-pill {
-  margin-left: auto;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .hero__preview-stage {
   position: relative;
   background: var(--bg-primary);

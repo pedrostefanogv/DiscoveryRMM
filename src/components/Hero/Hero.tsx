@@ -109,10 +109,6 @@ function Hero() {
                 );
               })}
             </div>
-
-            <span className="hero__preview-theme-pill">
-              {resolvedTheme === 'dark' ? text.hero.themeDarkBadge : text.hero.themeLightBadge}
-            </span>
           </div>
 
           <div className="hero__preview-stage">

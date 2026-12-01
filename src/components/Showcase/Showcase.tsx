@@ -8,7 +8,7 @@ type SourceFilter = 'all' | 'console' | 'agent';
 
 function Showcase() {
   const { text } = useI18n();
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const allItems = text.showcase.items;
   const items = sourceFilter === 'all'
@@ -120,16 +120,6 @@ function Showcase() {
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              className="showcase__theme-sync"
-              onClick={toggleTheme}
-              aria-label={resolvedTheme === 'dark' ? text.navbar.switchToLightLabel : text.navbar.switchToDarkLabel}
-            >
-              <span className="showcase__theme-sync-dot" aria-hidden="true" />
-              <span>{resolvedTheme === 'dark' ? text.showcase.themeDarkLabel : text.showcase.themeLightLabel}</span>
-            </button>
           </div>
         </div>
 

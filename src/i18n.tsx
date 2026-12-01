@@ -70,8 +70,6 @@ const translations = {
       installCta: 'Instalar Agora',
       docsCta: 'Ler Documentação',
       previewTabsAriaLabel: 'Prévia interativa do produto',
-      themeLightBadge: 'Tema Claro · Sincronizado',
-      themeDarkBadge: 'Tema Escuro · Sincronizado',
       previewTabs: [
         {
           id: 'console-dashboard',
@@ -194,8 +192,6 @@ const translations = {
         { id: 'console', label: 'Console Web (5)' },
         { id: 'agent', label: 'Discovery Agent (6)' },
       ],
-      themeLightLabel: 'Prints no Tema Claro (alternar)',
-      themeDarkLabel: 'Prints no Tema Escuro (alternar)',
       tablistLabel: 'Capturas de tela do DiscoveryRMM',
       expandLabel: 'Ampliar imagem',
       closeLightboxLabel: 'Fechar visualização ampliada',
@@ -880,8 +876,6 @@ const translations = {
       installCta: 'Install Now',
       docsCta: 'Read Documentation',
       previewTabsAriaLabel: 'Interactive product preview',
-      themeLightBadge: 'Light Theme · Synced',
-      themeDarkBadge: 'Dark Theme · Synced',
       previewTabs: [
         {
           id: 'console-dashboard',
@@ -1004,8 +998,6 @@ const translations = {
         { id: 'console', label: 'Web Console (5)' },
         { id: 'agent', label: 'Discovery Agent (6)' },
       ],
-      themeLightLabel: 'Light Theme Shots (switch)',
-      themeDarkLabel: 'Dark Theme Shots (switch)',
       tablistLabel: 'DiscoveryRMM product screenshots',
       expandLabel: 'Expand image',
       closeLightboxLabel: 'Close enlarged view',
