@@ -1,17 +1,32 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './Showcase.css';
 import { useI18n } from '../../i18n';
+import { useTheme } from '../../hooks/useTheme';
+import { getThemeScreenshotUrl } from '../../utils/screenshots';
 
-const SCREENSHOTS_BASE = `${import.meta.env.BASE_URL}screenshots/`;
+type SourceFilter = 'all' | 'console' | 'agent';
 
 function Showcase() {
   const { text } = useI18n();
-  const items = text.showcase.items;
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const allItems = text.showcase.items;
+  const items = sourceFilter === 'all'
+    ? allItems
+    : allItems.filter((item) => item.sourceType === sourceFilter);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const pointerDownOutsideRef = useRef(false);
+
+  const safeActiveIndex = activeIndex < items.length ? activeIndex : 0;
+
+  const selectFilter = (nextFilter: SourceFilter) => {
+    setSourceFilter(nextFilter);
+    setActiveIndex(0);
+  };
 
   const selectTab = (index: number, focusTab = false) => {
     const clamped = (index + items.length) % items.length;
@@ -87,6 +102,35 @@ function Showcase() {
             <span className="showcase__title-accent">{text.showcase.titleAccent}</span>
           </h2>
           <p className="showcase__desc">{text.showcase.description}</p>
+
+          <div className="showcase__controls">
+            <div className="showcase__filters" role="group" aria-label={text.showcase.filterAriaLabel}>
+              {text.showcase.filters.map((filter) => {
+                const isSelected = sourceFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`showcase__filter-btn${isSelected ? ' showcase__filter-btn--active' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => selectFilter(filter.id as SourceFilter)}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="showcase__theme-sync"
+              onClick={toggleTheme}
+              aria-label={resolvedTheme === 'dark' ? text.navbar.switchToLightLabel : text.navbar.switchToDarkLabel}
+            >
+              <span className="showcase__theme-sync-dot" aria-hidden="true" />
+              <span>{resolvedTheme === 'dark' ? text.showcase.themeDarkLabel : text.showcase.themeLightLabel}</span>
+            </button>
+          </div>
         </div>
 
         <div
@@ -95,7 +139,7 @@ function Showcase() {
           aria-label={text.showcase.tablistLabel}
         >
           {items.map((item, index) => {
-            const isSelected = index === activeIndex;
+            const isSelected = index === safeActiveIndex;
             const sourceBadge = text.showcase.sourceBadges[item.sourceType];
 
             return (
@@ -124,7 +168,7 @@ function Showcase() {
 
         <div className="showcase__panels">
           {items.map((item, index) => {
-            const isSelected = index === activeIndex;
+            const isSelected = index === safeActiveIndex;
             const sourceBadge = text.showcase.sourceBadges[item.sourceType];
 
             return (
@@ -182,7 +226,7 @@ function Showcase() {
                     aria-label={`${text.showcase.expandLabel}: ${item.title}`}
                   >
                     <img
-                      src={`${SCREENSHOTS_BASE}${item.file}`}
+                      src={getThemeScreenshotUrl(item.file, resolvedTheme)}
                       alt={item.alt}
                       width={1280}
                       height={800}
@@ -262,7 +306,7 @@ function Showcase() {
               </button>
             </div>
             <img
-              src={`${SCREENSHOTS_BASE}${lightboxItem.file}`}
+              src={getThemeScreenshotUrl(lightboxItem.file, resolvedTheme)}
               alt={lightboxItem.alt}
               width={1280}
               height={800}

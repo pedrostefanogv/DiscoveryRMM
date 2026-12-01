@@ -1,0 +1,124 @@
+.agent-toast {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 950;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-hover);
+  background: var(--dropdown-bg);
+  color: var(--text-primary);
+  box-shadow: 0 18px 44px var(--shadow-soft);
+  backdrop-filter: blur(12px);
+  animation: agent-toast-in 0.25s ease-out;
+}
+
+.agent-toast--update {
+  border-left: 4px solid var(--green);
+}
+
+.agent-toast--chat {
+  border-left: 4px solid #3b82f6;
+}
+
+.agent-toast--remote {
+  border-left: 4px solid var(--orange);
+}
+
+@keyframes agent-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.agent-toast__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.agent-toast__badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-light);
+}
+
+.agent-toast__close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.agent-toast__close:hover {
+  background: var(--surface-subtle-hover);
+  color: var(--text-primary);
+}
+
+.agent-toast__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.agent-toast__body {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.agent-toast__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agent-toast__link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-light);
+  text-decoration: none;
+}
+
+.agent-toast__link:hover {
+  text-decoration: underline;
+}
+
+.agent-toast__pause {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agent-toast__pause:hover {
+  color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+  .agent-toast {
+    left: 16px;
+    bottom: 76px;
+  }
+}

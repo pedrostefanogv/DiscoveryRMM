@@ -43,7 +43,15 @@ function Navbar() {
       return undefined;
     }
 
-    const sectionIds = ['features', 'showcase', 'architecture', 'quickstart', 'how-it-works'];
+    const sectionIds = [
+      'showcase',
+      'agent-experience',
+      'support-ai',
+      'features',
+      'how-it-works',
+      'architecture',
+      'quickstart',
+    ];
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);

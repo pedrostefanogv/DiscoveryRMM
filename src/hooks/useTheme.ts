@@ -3,6 +3,17 @@ import { useCallback, useEffect, useState } from 'react';
 export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'discoveryrmm-color-scheme';
+const themeListeners = new Set<() => void>();
+
+function notifyThemeListeners() {
+  for (const listener of themeListeners) {
+    try {
+      listener();
+    } catch {
+      // Ignore listener errors.
+    }
+  }
+}
 
 function getSystemTheme(): ThemeMode {
   if (typeof window === 'undefined' || !window.matchMedia) {
@@ -67,8 +78,14 @@ export function useTheme() {
       }
     };
 
+    const handleThemeSync = () => {
+      setOverride(getStoredTheme());
+    };
+
+    themeListeners.add(handleThemeSync);
     window.addEventListener('storage', handleStorage);
     return () => {
+      themeListeners.delete(handleThemeSync);
       mediaQuery.removeEventListener('change', handleMediaChange);
       window.removeEventListener('storage', handleStorage);
     };
@@ -85,6 +102,7 @@ export function useTheme() {
       } catch {
         // Ignore storage restrictions.
       }
+      syncDocumentTheme(null);
     } else {
       setOverride(target);
       try {
@@ -92,7 +110,9 @@ export function useTheme() {
       } catch {
         // Ignore storage restrictions.
       }
+      syncDocumentTheme(target);
     }
+    notifyThemeListeners();
   }, [override, systemTheme]);
 
   return {
