@@ -13,7 +13,6 @@ import Quickstart from './components/Quickstart/Quickstart';
 import Stats from './components/Stats/Stats';
 import CTABanner from './components/CTABanner/CTABanner';
 import LegalPage from './components/LegalPage/LegalPage';
-import AgentToastSimulator from './components/AgentToastSimulator/AgentToastSimulator';
 /**
  * A documentação é um chunk separado: a home não precisa carregar ~160 kB de
  * conteúdo de guias para renderizar. O hash router continua funcionando porque
@@ -72,7 +71,6 @@ function App() {
         </div>
       </main>
       <Footer />
-      {route === 'home' ? <AgentToastSimulator /> : null}
       <a
         href="#top"
         className={`back-to-top${showBackToTop ? ' back-to-top--visible' : ''}`}
