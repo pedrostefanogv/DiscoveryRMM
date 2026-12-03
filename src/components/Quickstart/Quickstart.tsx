@@ -166,6 +166,56 @@ function Quickstart() {
           </div>
         </div>
 
+        {/* System Requirements */}
+        <div className="quickstart__sysreqs">
+          <h3 className="quickstart__sysreqs-title">{text.quickstart.systemRequirements.title}</h3>
+          <div className="quickstart__sysreqs-grid">
+            <article className="quickstart__sysreq-card">
+              <div className="quickstart__sysreq-header">
+                <h4 className="quickstart__sysreq-title">{text.quickstart.systemRequirements.server.title}</h4>
+                <span className="quickstart__sysreq-badge">{text.quickstart.systemRequirements.server.badge}</span>
+              </div>
+              <dl className="quickstart__sysreq-specs">
+                <div className="quickstart__sysreq-row">
+                  <dt className="quickstart__sysreq-label">{text.quickstart.systemRequirements.server.minimumLabel}</dt>
+                  <dd className="quickstart__sysreq-value">{text.quickstart.systemRequirements.server.minimumSpec}</dd>
+                </div>
+                <div className="quickstart__sysreq-row">
+                  <dt className="quickstart__sysreq-label">{text.quickstart.systemRequirements.server.recommendedLabel}</dt>
+                  <dd className="quickstart__sysreq-value quickstart__sysreq-value--highlight">
+                    {text.quickstart.systemRequirements.server.recommendedSpec}
+                  </dd>
+                </div>
+              </dl>
+              <p className="quickstart__sysreq-details">{text.quickstart.systemRequirements.server.details}</p>
+            </article>
+
+            <article className="quickstart__sysreq-card">
+              <div className="quickstart__sysreq-header">
+                <h4 className="quickstart__sysreq-title">{text.quickstart.systemRequirements.agent.title}</h4>
+                <span className="quickstart__sysreq-badge">{text.quickstart.systemRequirements.agent.badge}</span>
+              </div>
+              <dl className="quickstart__sysreq-specs">
+                <div className="quickstart__sysreq-row">
+                  <dt className="quickstart__sysreq-label">{text.quickstart.systemRequirements.agent.minimumLabel}</dt>
+                  <dd className="quickstart__sysreq-value">{text.quickstart.systemRequirements.agent.minimumSpec}</dd>
+                </div>
+                <div className="quickstart__sysreq-row">
+                  <dt className="quickstart__sysreq-label">{text.quickstart.systemRequirements.agent.recommendedLabel}</dt>
+                  <dd className="quickstart__sysreq-value quickstart__sysreq-value--highlight">
+                    {text.quickstart.systemRequirements.agent.recommendedSpec}
+                  </dd>
+                </div>
+              </dl>
+              <p className="quickstart__sysreq-details">{text.quickstart.systemRequirements.agent.details}</p>
+            </article>
+          </div>
+          <div className="quickstart__scale-note" role="note">
+            <span className="quickstart__scale-badge">{text.quickstart.systemRequirements.scaleNoteBadge}</span>
+            <p className="quickstart__scale-text">{text.quickstart.systemRequirements.scaleNote}</p>
+          </div>
+        </div>
+
         {/* Prerequisites */}
         <div className="quickstart__prereqs">
           <h3 className="quickstart__prereqs-title">{text.quickstart.prerequisitesTitle}</h3>

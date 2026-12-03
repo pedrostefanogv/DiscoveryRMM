@@ -612,6 +612,30 @@ const translations = {
       ],
       docsInstallLink: 'Guia completo de instalação do servidor',
       docsRequirementsLink: 'Requisitos e matriz de portas',
+      systemRequirements: {
+        title: 'Requisitos de Sistema',
+        server: {
+          title: 'Servidor Central (Linux)',
+          badge: 'Ubuntu / Debian · x64 ou arm64',
+          minimumLabel: 'Mínimo',
+          minimumSpec: '2 cores (vCPU) · 4 GB RAM · 20 GB SSD',
+          recommendedLabel: 'Recomendado',
+          recommendedSpec: '4 cores (vCPU) · 6 GB+ RAM · 40 GB+ SSD',
+          details: 'Inclui API .NET 10, PostgreSQL 15+ (pgvector), NATS JetStream e Redis opcional.',
+        },
+        agent: {
+          title: 'Endpoint Windows (Discovery Agent)',
+          badge: 'Windows 10/11 & Server',
+          minimumLabel: 'Sistema',
+          minimumSpec: 'Windows 10, 11 ou Windows Server (x86/x64)',
+          recommendedLabel: 'Pegada leve',
+          recommendedSpec: 'Serviço em Go + WebView2 · baixo uso de CPU/RAM',
+          details: 'TPM 2.0 + SMBIOS UUID recomendados para Recovery automático pós-formatação.',
+        },
+        scaleNoteBadge: 'Escala',
+        scaleNote:
+          'Quanto mais agentes conectados, sessões remotas simultâneas, histórico de inventário/logs ou recursos de IA (pgvector) estiverem ativos, mais CPU, memória RAM e armazenamento podem ser necessários no servidor.',
+      },
       prerequisitesTitle: 'Pré-requisitos',
       prerequisites: [
         { name: 'Ubuntu / Debian', icon: '🐧', extra: 'x64 ou arm64' },
@@ -1360,6 +1384,30 @@ const translations = {
       ],
       docsInstallLink: 'Full server installation guide',
       docsRequirementsLink: 'Requirements & port matrix',
+      systemRequirements: {
+        title: 'System Requirements',
+        server: {
+          title: 'Central Server (Linux)',
+          badge: 'Ubuntu / Debian · x64 or arm64',
+          minimumLabel: 'Minimum',
+          minimumSpec: '2 cores (vCPU) · 4 GB RAM · 20 GB SSD',
+          recommendedLabel: 'Recommended',
+          recommendedSpec: '4 cores (vCPU) · 6 GB+ RAM · 40 GB+ SSD',
+          details: 'Includes .NET 10 API, PostgreSQL 15+ (pgvector), NATS JetStream, and optional Redis.',
+        },
+        agent: {
+          title: 'Windows Endpoint (Discovery Agent)',
+          badge: 'Windows 10/11 & Server',
+          minimumLabel: 'OS',
+          minimumSpec: 'Windows 10, 11, or Windows Server (x86/x64)',
+          recommendedLabel: 'Lightweight footprint',
+          recommendedSpec: 'Go service + WebView2 · low CPU/RAM usage',
+          details: 'TPM 2.0 + SMBIOS UUID recommended for automatic post-format recovery.',
+        },
+        scaleNoteBadge: 'Scaling',
+        scaleNote:
+          'The more connected agents, concurrent remote sessions, inventory/log retention, or AI features (pgvector) you run, the more CPU, RAM, and storage the server may require.',
+      },
       prerequisitesTitle: 'Prerequisites',
       prerequisites: [
         { name: 'Ubuntu / Debian', icon: '🐧', extra: 'x64 or arm64' },
