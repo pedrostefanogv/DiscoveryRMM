@@ -91,22 +91,43 @@ Streams JetStream por tenant:
   {
     id: 'requirements',
     part: 'install',
-    navLabel: '1.2. Requisitos, portas e rede',
+    navLabel: '1.2. Requisitos e dependências',
     badge: 'Parte 1 · Capítulo 2 · Pré-requisitos',
-    title: 'Requisitos de sistema, dependências e matriz de portas',
-    lead: 'Confirme requisitos mínimos de servidor Linux, endpoints Windows e portas de rede antes de iniciar a implantação.',
+    title: 'Requisitos de sistema, bibliotecas e dependências',
+    lead: 'Confirme o hardware do servidor Linux, as bibliotecas e serviços de infraestrutura e os requisitos dos endpoints Windows antes de iniciar a implantação.',
     blocks: [
       {
         type: 'table',
-        caption: 'Requisitos do Servidor Central e da Infraestrutura',
-        headers: ['Componente', 'Requisito / Versão', 'Observação'],
+        caption: 'Hardware do Servidor Central (Linux x64)',
+        headers: ['Perfil', 'vCPU', 'Memória', 'Disco', 'Uso típico'],
         rows: [
-          ['Sistema Operacional', 'Ubuntu 22.04/24.04 ou Debian 12+ (x64/arm64)', 'Script bootstrap Linux com acesso root ou sudo'],
-          ['Runtime API', '.NET 10 SDK / ASP.NET Core', 'Instalado automaticamente pelo script bootstrap'],
-          ['Banco de Dados', 'PostgreSQL 15+ com extensão pgvector', 'Provider único obrigatório em produção; pgvector habilita busca semântica'],
-          ['Mensageria', 'NATS Server 2.x com JetStream', 'TCP 4222 interno e WebSocket TLS (wss://host/nats) para Console/agents externos'],
-          ['Cache', 'Redis 7+ (recomendado em produção)', 'Presença de agentes, cache RBAC e estado FIDO2/WebAuthn'],
-          ['Object Storage', 'Disco local, MinIO ou S3-compatible', 'Anexos, pacotes customizados, gravações e relatórios'],
+          ['Mínimo (avaliação / PoC)', '2 vCPU', '4 GB RAM', '50 GB SSD', 'Ambiente de teste, laboratório ou até ~50 agentes simultâneos'],
+          ['Recomendado (produção)', '4 vCPU', '8-16 GB RAM', '100+ GB SSD (NVMe)', 'Produção real: centenas de agentes, sessões remotas concorrentes e relatórios'],
+          ['Alta escala', '8+ vCPU', '16-32 GB RAM', '200+ GB NVMe', 'Milhares de agentes; separe banco, mensageria e object storage em hosts dedicados'],
+        ],
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'O DiscoveryRMM roda em servidor Linux x64 — preferencialmente Ubuntu 22.04/24.04 LTS (Debian 12+ também é suportado). O script de bootstrap Linux cuida da instalação dos pacotes e dos serviços systemd e exige acesso root ou sudo.',
+          'O perfil mínimo (2 vCPU / 4 GB RAM / 50 GB SSD) serve para avaliação e provas de conceito. A partir daí o consumo cresce com o número de agentes, sessões remotas simultâneas, retenção de telemetria e volume de anexos — dimensione o disco conforme a sua política de retenção.',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'Bibliotecas, runtimes e serviços instalados/provisionados',
+        headers: ['Componente', 'Versão / Requisito', 'Papel no sistema'],
+        rows: [
+          ['.NET 10 + ASP.NET Core', 'Runtime / SDK .NET 10', 'API REST v1 do servidor e serviços hospedados'],
+          ['PostgreSQL', '15+ com a extensão pgvector', 'Banco relacional único obrigatório em produção; pgvector habilita busca semântica'],
+          ['pgvector', 'Extensão do PostgreSQL (CREATE EXTENSION vector)', 'Embeddings e busca vetorial para IA e correlação'],
+          ['NATS Server', '2.x com JetStream habilitado', 'Mensageria em tempo real, subjects por tenant e streams de comandos/chat'],
+          ['Redis', '7+ (recomendado em produção)', 'Cache de RBAC, presença de agentes e estado FIDO2/WebAuthn'],
+          ['FluentMigrator / EF Core', 'EF Core 10 + FluentMigrator', 'Migrações versionadas do schema e acesso a dados'],
+          ['Quartz.NET', 'Jobs agendados do servidor', 'Coleta, patch, sensores, relatórios e rotinas de manutenção'],
+          ['Reverse proxy com TLS', 'nginx ou equivalente + certificado TLS válido', 'Termina HTTPS do Console/API e WebSocket seguro para o NATS'],
+          ['Object Storage', 'Disco local, MinIO ou compatível com S3', 'Anexos, pacotes customizados, gravações de sessão e relatórios exportados'],
+          ['OpenTelemetry', 'Opcional', 'Observabilidade e exportação de métricas/traces do servidor'],
         ],
       },
       {
@@ -114,7 +135,7 @@ Streams JetStream por tenant:
         caption: 'Requisitos do Endpoint Windows (Discovery Agent)',
         headers: ['Item', 'Especificação', 'Detalhes'],
         rows: [
-          ['Sistema Operacional', 'Windows 10, Windows 11 ou Windows Server (x86/x64)', 'Instalação via NSIS (.exe) ou Zero-Touch (unattend/GPO/Intune)'],
+          ['Sistema Operacional', 'Windows 10 ou Windows 11, 64 bits (x64)', 'Instalação via NSIS (.exe) ou Zero-Touch (unattend/GPO/Intune)'],
           ['Runtime UI', 'Microsoft Edge WebView2 Runtime', 'Incluído no fluxo do instalador; usado apenas por discovery-agent.exe'],
           ['Identidade de Hardware', 'TPM 2.0 + SMBIOS UUID (recomendado)', 'Impressão digital do endpoint e recuperação pós-formatação'],
           ['Privilégios', 'Instalador exige Administrador; serviço roda como SYSTEM', 'A UI Companion roda na sessão interativa do usuário'],
@@ -122,18 +143,10 @@ Streams JetStream por tenant:
         ],
       },
       {
-        type: 'table',
-        caption: 'Matriz de portas e endpoints de rede',
-        headers: ['Serviço', 'Porta / URL padrão', 'Direção', 'Uso'],
-        rows: [
-          ['API Dev (Kestrel)', 'http://0.0.0.0:5288', 'Console/Agent → API', 'Porta padrão de desenvolvimento'],
-          ['Console Web Dev', 'http://localhost:5173', 'Navegador → Vite', 'Proxy automático de /api para :5288'],
-          ['Produção HTTPS', 'https://seu-dominio (443)', 'Externo → Reverse Proxy', 'Termina TLS para API, Console e wss://seu-dominio/nats'],
-          ['NATS Server', '4222 (TCP) / wss://host/nats', 'Agent & Console → NATS', 'Mensageria em tempo real e sessões remotas'],
-          ['PostgreSQL', '5432', 'API → Banco', 'Persistência relacional + embeddings pgvector'],
-          ['Redis', '6379', 'API → Cache', 'Presença, RBAC e FIDO2'],
-          ['Túnel RDP local', '127.0.0.1:{porta efêmera}', 'Loopback no Agent/Viewer', 'RDP travado exclusivamente em loopback sobre NATS'],
-        ],
+        type: 'callout',
+        tone: 'info',
+        title: 'Habilite IPv6 nos endpoints e no servidor',
+        text: 'Recomendamos manter IPv6 habilitado (dual-stack) nas estações e no servidor: o WebRTC do controle remoto negocia candidatos diretos via STUN e, com conectividade IPv6, é muito mais provável estabelecer um caminho ponto a ponto sem relay — o que reduz latência e melhora o desempenho das sessões remotas.',
       },
       {
         type: 'callout',
@@ -148,8 +161,8 @@ Streams JetStream por tenant:
     part: 'install',
     navLabel: '1.3. Instalação do servidor',
     badge: 'Parte 1 · Capítulo 3 · Setup do servidor',
-    title: 'Como instalar o servidor (bootstrap Linux ou manual)',
-    lead: 'Passo a passo completo para subir o DiscoveryRMM via bootstrap Linux (branch dev para testes pré-lançamento) ou manualmente a partir do código-fonte.',
+    title: 'Como instalar o servidor (bootstrap Linux)',
+    lead: 'Passo a passo completo para subir o DiscoveryRMM em um host Linux via script de bootstrap, seguindo o wizard interativo (branch dev para testes pré-lançamento).',
     blocks: [
       {
         type: 'callout',
@@ -159,7 +172,7 @@ Streams JetStream por tenant:
       },
       {
         type: 'steps',
-        title: 'Método A — Instalação rápida para testes (Linux Bootstrap · branch dev)',
+        title: 'Instalação via Bootstrap Wizard (Linux · branch dev)',
         items: [
           {
             title: '1. Prepare o host Ubuntu/Debian',
@@ -182,36 +195,10 @@ Streams JetStream por tenant:
         ],
       },
       {
-        type: 'steps',
-        title: 'Método B — Instalação manual a partir do código-fonte',
-        items: [
-          {
-            title: '1. Clone e restaure a solução',
-            description: 'Baixe o repositório oficial e restaure os pacotes da solução.',
-            code: 'git clone https://github.com/pedrostefanogv/DiscoveryRMM_API.git\ncd DiscoveryRMM_API\ndotnet restore Discovery.slnx',
-          },
-          {
-            title: '2. Configure appsettings.Development.json',
-            description: 'Copie o arquivo de exemplo e preencha a connection string do PostgreSQL (com pgvector), a URL/NKeys do NATS e o Redis.',
-            code: 'cp src/Discovery.Api/appsettings.Development.json.example src/Discovery.Api/appsettings.Development.json',
-          },
-          {
-            title: '3. Execute as migrations',
-            description: 'O FluentMigrator cria o schema, índices pgvector, workflow states, permissões e o usuário admin inicial.',
-            code: 'dotnet run --project src/Discovery.Api -- --migrate',
-          },
-          {
-            title: '4. Inicie API e Console Web',
-            description: 'A API sobe em :5288; o Console Web roda em Vite na porta 5173 com proxy para /api.',
-            code: 'dotnet run --project src/Discovery.Api\n# Em outro terminal (DiscoveryRMM_Site):\nnpm install && npm run dev',
-          },
-        ],
-      },
-      {
         type: 'callout',
         tone: 'info',
         title: 'Primeiro login obrigatório',
-        text: 'Após as migrations, acesse o Console com login "admin" e senha padrão "Mudar@123". No primeiro acesso o sistema exige troca de senha (12+ caracteres, maiúscula, número e símbolo), atualização de perfil e cadastro de MFA (FIDO2/WebAuthn ou TOTP).',
+        text: 'Após a conclusão do wizard, acesse o Console com login "admin" e senha padrão "Mudar@123". No primeiro acesso o sistema exige troca de senha (12+ caracteres, maiúscula, número e símbolo), atualização de perfil e cadastro de MFA (FIDO2/WebAuthn ou TOTP).',
       },
       {
         type: 'accordion',
@@ -248,7 +235,7 @@ Streams JetStream por tenant:
     navLabel: '1.4. Atualização, backup e recuperação',
     badge: 'Parte 1 · Capítulo 4 · Manutenção',
     title: 'Atualizar, fazer backup e recuperar o servidor',
-    lead: 'O servidor central nunca se atualiza sozinho. Este capítulo cobre o ciclo de atualização, o backup que é responsabilidade sua, a recuperação de acesso administrativo e a rotina periódica que realmente faz sentido.',
+    lead: 'O servidor central nunca se atualiza sozinho: quem manda no ciclo é você, pelo mesmo script da instalação. Este capítulo cobre como atualizar a aplicação inteira ou só uma parte dela, o backup manual que continua sendo sua responsabilidade, a recuperação de acesso administrativo e a rotina periódica que realmente faz sentido.',
     blocks: [
       {
         type: 'callout',
@@ -257,10 +244,20 @@ Streams JetStream por tenant:
         text: 'Diferente do Agent Windows (que tem auto-update), o servidor central não se atualiza sozinho. Valide a versão em homologação e só então execute o instalador com --mode update em produção.',
       },
       {
+        type: 'paragraphs',
+        items: [
+          'A atualização do servidor é feita pelo MESMO script usado na instalação — o bootstrap. Não existe caminho paralelo: reexecute o script com --mode update e ele atualiza o código, republica os artefatos, reaplica as escolhas de TLS, regenera o nginx e aplica as migrations.',
+          'Por padrão o update atualiza a APLICAÇÃO INTEIRA de uma vez: a API (.NET), o portal web (Console) e o lado dos agentes Windows. É o que você quer num servidor em dia, com as três partes na mesma versão.',
+          'Se você não precisa mexer em tudo, não há problema: o wizard pergunta o ESCOPO logo no início do modo update e permite atualizar em PARTES SEPARADAS — só a API, só o portal web ou só os agentes. O script executa apenas o trecho escolhido.',
+          'O caminho recomendado para o conjunto é o próprio script de update na opção padrão (tudo). As partes separadas servem para quando só uma delas mudou — e voltam a se alinhar no próximo update completo.',
+        ],
+      },
+      {
         type: 'code',
-        title: 'Backup antes de atualizar, atualização e validação',
+        title: 'Atualizar pelo mesmo script da instalação (--mode update)',
         language: 'bash',
-        snippet: `# 1) Backup ANTES de qualquer mudança — o instalador NÃO faz backup do banco
+        snippet: `# 1) Backup ANTES de qualquer mudança — veja o callout de backup abaixo:
+#    o backup é MANUAL, o instalador NÃO faz backup do banco nem do bucket
 sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discovery.env
 #   confirme o database/usuário (padrão do instalador: discovery / discovery_app)
 sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
@@ -268,11 +265,62 @@ sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
 
 # 2) Atualizar: reaplica as escolhas de TLS, regenera o nginx e aplica as migrations
 ./scripts/linux/install_discovery_server.sh --mode update
+#   atalho equivalente: ./scripts/linux/install_discovery_server.sh --update-stack
+
+# Alternativa: rodar o bootstrap baixando o script mais recente (wizard completo)
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/pedrostefanogv/DiscoveryRMM_API/dev/scripts/linux/bootstrap_install_discovery.sh)"
 
 # 3) Validar
 curl -fsS https://seu-dominio/health
 systemctl status discovery-api nginx --no-pager
 systemctl list-timers 'discovery-*' --no-pager`,
+      },
+      {
+        type: 'table',
+        caption: 'Escopo do update: atualizar tudo ou só uma parte',
+        headers: ['Opção no wizard', 'O que atualiza', 'Quando faz sentido'],
+        rows: [
+          ['1) Tudo (API + portal web + agent)', 'Aplicação inteira: backend .NET, build do Console Web e o repositório/rebuild dos agentes Windows', 'Padrão (basta pressionar Enter). Use para manter as três partes na mesma versão'],
+          ['2) Somente API (backend .NET)', 'Só o servidor: publica o backend, atualiza as variáveis de storage e de acesso remoto e reinicia o serviço com health-check e rollback', 'Correção que vive só no backend, sem mexer no Console publicado nem na interface'],
+          ['3) Somente portal web (frontend)', 'Só a interface: clona/atualiza o DiscoveryRMM_Site, roda o build e publica o dist no vhost do portal', 'Mudança de tela, texto ou layout no Console — sem tocar na API e sem derrubar o backend'],
+          ['4) Somente agent (repositório + rebuild via API)', 'Só os agentes: atualiza o repositório do instalador Windows e dispara o rebuild via API, sem downtime do servidor', 'Quando o que mudou é o lado do endpoint e você quer publicar um novo instalador sem mexer na API nem no Console'],
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'info',
+        title: 'Como escolher o escopo (e o que muda em automação)',
+        text: 'No modo update interativo o wizard pergunta "Escolha quais componentes atualizar" já na abertura, com a opção 1 (Tudo) como padrão — pressionar Enter atualiza a aplicação inteira. Em execução não-interativa (--non-interactive) não há pergunta e o escopo assumido é "tudo". Se a atualização do sistema operacional foi habilitada no wizard, o apt-get update/upgrade roda antes de qualquer build.',
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Backup automatizado ainda NÃO está implementado',
+        text: 'O recurso de backup está EM PROCESSO DE IMPLEMENTAÇÃO: hoje não existe backup automático do banco nem do object storage, e o instalador/modo update não faz cópia de segurança antes de aplicar mudanças. Enquanto o recurso não for liberado, se você precisar de backup ele deve ser feito MANUALMENTE por você, seguindo o procedimento abaixo. Trate-o como obrigatório antes de qualquer update.',
+      },
+      {
+        type: 'code',
+        title: 'Backup MANUAL antes de atualizar (não há automação)',
+        language: 'bash',
+        snippet: `# ATENÇÃO: não existe backup automático — este procedimento é manual e é sua responsabilidade.
+# Rode-o antes de um update e sempre que precisar de um ponto de restauração.
+
+# 1) Banco PostgreSQL — dump no formato custom (comprimido, restaurável por pg_restore)
+sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discovery.env
+#   confirme o database/usuário (padrão do instalador: discovery / discovery_app)
+sudo install -d -m 700 /backup
+sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
+
+# 2) Object storage — copie o bucket INTEIRO (anexos, pacotes próprios, gravações, relatórios)
+#    RustFS local na porta 9000 ou storage externo/S3: use a ferramenta do seu provedor
+#    (rclone, aws s3 sync ou cópia do diretório de dados) para um destino fora do host
+
+# 3) Tire as duas cópias DO HOST (disco externo, NAS ou storage com versionamento):
+#    um dump no mesmo disco não protege contra falha de disco nem contra ransomware
+ls -lh /backup/
+
+# 4) Teste a restauração em um host de homologação — backup que nunca foi restaurado não é backup
+#    pg_restore -d discovery /backup/discovery-AAAAMMDD-HHMM.dump`,
       },
       {
         type: 'code',
@@ -290,13 +338,13 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
         caption: 'Rotina mínima de manutenção recomendada',
         headers: ['Item', 'Periodicidade', 'Como fazer'],
         rows: [
-          ['Backup do PostgreSQL', 'Diário + antes de atualizar', 'pg_dump -Fc do banco (padrão discovery / discovery_app) para um destino fora do host — o instalador não faz backup do banco'],
-          ['Backup do object storage', 'Diário', 'Bucket discovery-files (RustFS local na porta 9000 ou storage externo/S3): anexos, pacotes próprios, gravações e relatórios'],
+          ['Backup do PostgreSQL (manual)', 'Sob demanda e SEMPRE antes de atualizar', 'pg_dump -Fc do banco (padrão discovery / discovery_app) para um destino fora do host — não há backup automático, nem pelo instalador nem pela aplicação'],
+          ['Backup do object storage (manual)', 'Sob demanda e SEMPRE antes de atualizar', 'Copiar o bucket discovery-files (RustFS local na porta 9000 ou storage externo/S3): anexos, pacotes próprios, gravações e relatórios — também manual'],
           ['Saúde e guardas do servidor', 'Semanal', 'Conferir /health e os timers discovery-health-check.timer e discovery-api-runtime-guard.timer'],
           ['Certificado TLS', 'Mensal (conferência)', 'Validar a validade do certificado e o timer de renovação: discovery-letsencrypt-renew.timer ou discovery-zerossl-renew.timer'],
           ['Espaço em disco e retenção', 'Mensal', 'Banco, bucket e gravações: ajuste a retenção para caber no disco em vez de apagar dados na mão'],
           ['Checagens de sanitização', 'Mensal ou após incidente', 'Rodar as checagens de banco e de object storage em /settings/database-maintenance e aplicar só depois de ler o relatório'],
-          ['Teste de restauração', 'Trimestral', 'Restaurar o dump em um host de homologação, subir a API e validar /health e login'],
+          ['Teste de restauração', 'Trimestral', 'Restaurar o dump manual em um host de homologação, subir a API e validar /health e login'],
           ['Identidade do NATS (trust anchor)', 'Só sob evento — não é rotação periódica', 'Ao reconstruir o servidor NATS ou reemitir a NKey, atualize Nats:ServerPublicKey e reinicie a API; não há ganho em rotacionar por calendário'],
         ],
       },
@@ -305,6 +353,12 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
         tone: 'info',
         title: 'O que o instalador já cuida sozinho',
         text: 'Renovação de certificado (timer discovery-letsencrypt-renew ou discovery-zerossl-renew), guarda de runtime do serviço, health-check periódico, reinício dos serviços .NET quando o apt atualiza o runtime e regeneração do nginx a cada update. Na sua rotina, verifique — não refaça.',
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'O que o instalador NÃO faz por você',
+        text: 'Backup: nem a instalação nem o modo update copiam o banco ou o bucket antes de aplicar mudanças — isso é manual e é sua responsabilidade (veja o callout de backup acima). Firewall e DNS também ficam fora do script, e o disco precisa de acompanhamento para não encher com gravações e retenção.',
       },
       {
         type: 'callout',
@@ -354,7 +408,7 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
           },
           {
             title: '4. Conclua o primeiro acesso',
-            description: 'Entre com admin / Mudar@123. O sistema exige troca de senha (12+ caracteres, maiúscula, número e símbolo), atualização de perfil e cadastro de MFA (FIDO2/WebAuthn ou TOTP).',
+            description: 'Entre com os dados de login informados ou recebidos durante o processo de instalação (as credenciais do wizard do bootstrap; sem outra senha definida, o padrão admin / Mudar@123). O primeiro acesso é obrigatório: atualização dos dados — troca de senha (12+ caracteres, maiúscula, número e símbolo) e atualização do perfil/dados cadastrais — e cadastro da chave de MFA do administrador (FIDO2/WebAuthn ou TOTP).',
             route: 'https://seu-dominio/auth/login',
           },
         ],
@@ -378,13 +432,19 @@ curl -fsS https://seu-dominio/health           # API respondendo
 ./scripts/linux/install_discovery_server.sh --mode update`,
       },
       {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Primeiro acesso: use as credenciais do processo de instalação',
+        text: 'O primeiro login é feito com os dados de login informados ou recebidos durante o processo de instalação — as credenciais que você definiu no wizard do bootstrap. Se o instalador não solicitou outra senha, use o padrão admin / Mudar@123. Nesse primeiro acesso são OBRIGATÓRIOS: (1) a atualização dos dados, com a troca de senha e a atualização do perfil/dados cadastrais; e (2) o cadastro da chave de MFA do administrador (FIDO2/WebAuthn ou TOTP). Sem essas duas etapas o Console não libera os módulos.',
+      },
+      {
         type: 'table',
         caption: 'O que o primeiro acesso exige',
         headers: ['Etapa', 'Regra', 'Onde'],
         rows: [
-          ['Troca de senha', '12+ caracteres, maiúscula, número e símbolo', '/auth/first-access'],
-          ['Perfil', 'Nome, e-mail e dados de contato do técnico', '/identity/authentication'],
-          ['MFA', 'FIDO2/WebAuthn ou TOTP obrigatório para contas administrativas', '/auth/mfa/register'],
+          ['Troca de senha', 'Obrigatória no primeiro acesso: 12+ caracteres, maiúscula, número e símbolo', '/auth/first-access'],
+          ['Perfil', 'Atualização obrigatória dos dados cadastrais: nome, e-mail e dados de contato do técnico', '/identity/authentication'],
+          ['MFA', 'Cadastro da chave de MFA do administrador: FIDO2/WebAuthn ou TOTP, obrigatório para contas administrativas', '/auth/mfa/register'],
           ['Papéis e escopo', 'RBAC por ResourceType/ActionType e escopo Global/Cliente/Site', '/identity/roles'],
         ],
       },
@@ -392,7 +452,7 @@ curl -fsS https://seu-dominio/health           # API respondendo
         type: 'image',
         file: 'console-login.png',
         alt: 'Tela de login do Console Web do DiscoveryRMM',
-        caption: 'Primeiro acesso: o Console exige troca de senha, atualização de perfil e cadastro de MFA antes de liberar os módulos.',
+        caption: 'Primeiro acesso com as credenciais do processo de instalação: o Console exige a atualização dos dados (troca de senha e perfil) e o cadastro da chave de MFA do administrador antes de liberar os módulos.',
       },
       {
         type: 'callout',
@@ -902,6 +962,12 @@ makensis ^
         text: 'Zero-Touch significa que o endpoint nasce monitorado: o instalador roda como SYSTEM ao fim do setup do Windows, sem logon e sem operador, e o agente se registra sozinho no Cliente/Site definido pelo Deploy Token.',
       },
       {
+        type: 'callout',
+        tone: 'info',
+        title: 'Sem token de registro: o agent tenta recuperar a identidade pela TPM',
+        text: 'Se o provisionamento não receber os dados de token para registro no servidor — sem /KEY= (/K=), ou seja, sem Deploy Token, e/ou sem URL — o agent tenta recuperar as informações da TPM do computador para restabelecer a conexão com o servidor. Em máquinas com TPM 2.0 ele lê a identidade de hardware (TPM 2.0 Endorsement Key (EK) + SMBIOS UUID) e, se ela corresponder a um endpoint já registrado, reassocia a máquina a esse registro em vez de criar um duplicado. O que o operador deve esperar: a máquina volta a aparecer no Cliente/Site originais, com políticas, campos personalizados, labels e pacotes já aplicados, e sem nova aprovação de zero-touch. Se a TPM não tiver essa identidade ou o endpoint nunca foi registrado, não há o que recuperar: o agent fica sem credencial e depende do modo genérico (/G) pela malha P2P ou de um novo Deploy Token.',
+      },
+      {
         type: 'table',
         caption: 'Blocos de script do gerador de unattend: qual usar',
         headers: ['Bloco', 'Contexto', 'Quando roda', 'Serve para o Agent?'],
@@ -1010,9 +1076,9 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
         headers: ['Cenário', 'O que o agent faz', 'O que você precisa fazer'],
         rows: [
           ['Com Deploy Token (/S /URL= /KEY=)', 'Registra direto no servidor e vincula ao Cliente/Site do token', 'Gerar o token e garantir a rota até o servidor'],
-          ['Modo genérico (/G), sem URL e sem chave', 'Entra pela malha P2P: precisa de OUTROS agents na mesma rede para se descobrirem e obter as credenciais', 'Ter ao menos um agent já provisionado na LAN, ou ligar o CloudBootstrapEnabled para puxar a lista de peers pela nuvem'],
+          ['Modo genérico (/G), sem URL e sem chave', 'Não recebeu token de registro — nem /KEY= (Deploy Token), nem URL: antes de entrar pela malha P2P ele tenta recuperar as informações da TPM do computador (TPM 2.0 EK + SMBIOS UUID) para restabelecer a conexão com o servidor; se a identidade de hardware não estiver registrada, cai então na malha P2P, que precisa de OUTROS agents na mesma rede para se descobrirem e obter as credenciais', 'Ter ao menos um agent já provisionado na LAN, ou ligar o CloudBootstrapEnabled para puxar a lista de peers pela nuvem'],
           ['Endpoint novo auto-provisionado', 'Registra, mas fica aguardando liberação do servidor (zeroTouchPending) e não conclui a comunicação', 'Aprovar no Console: Agentes → Aprovar zero-touch (publica o evento AgentApproved)'],
-          ['Máquina que já tinha agent (inclusive após formatação)', 'Reassocia pelo hardware (TPM 2.0 EK + SMBIOS UUID) ao registro existente', 'Nada: o endpoint volta a operar com políticas, campos personalizados e labels já aplicados'],
+          ['Máquina que já tinha agent (inclusive após formatação)', 'Reassocia pelo hardware (TPM 2.0 EK + SMBIOS UUID) ao registro existente — inclusive quando a instalação não recebeu /KEY= (Deploy Token) e/ou URL, usando a TPM para restabelecer a conexão com o servidor e recuperar o Cliente/Site de origem', 'Nada: o endpoint volta a operar com políticas, campos personalizados e labels já aplicados'],
         ],
       },
       {
@@ -1050,6 +1116,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
             paragraphs: [
               'Em máquinas com TPM 2.0, o agente guarda a identidade de hardware (Endorsement Key + SMBIOS UUID). Depois de formatar o Windows, o novo agent se reassocia ao mesmo registro em vez de criar um endpoint duplicado.',
               'O resultado é que políticas, campos personalizados, labels e pacotes do endpoint voltam a valer automaticamente após o zero-touch — e, como o registro já existia, não há nova aprovação de zero-touch a fazer.',
+              'O mesmo caminho cobre o caso em que a instalação não recebeu os dados de token para registro: sem /KEY= (Deploy Token) e/ou sem URL, o agent busca na TPM as informações necessárias para restabelecer a conexão com o servidor em vez de ficar preso sem credencial.',
             ],
           },
         ],
