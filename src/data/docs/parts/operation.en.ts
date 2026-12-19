@@ -2,7 +2,7 @@ import type { DocSection } from '../types';
 
 /**
  * Part 2 — Fleet Operations (en-US).
- * Chapters 2.1 to 2.14.
+ * Chapters 2.1 to 2.19.
  */
 export const operationEnSections: DocSection[] = [
   {
@@ -58,7 +58,7 @@ export const operationEnSections: DocSection[] = [
         items: [
           { title: 'Tier-1 AI Chat', badge: 'Assistant', description: 'Conversation on the endpoint using authorised MCP tools, with privacy controls and optional screenshot attachment.' },
           { title: 'Support and tickets', badge: 'ITSM', description: 'Opening requests linked to the device and live chat with the assigned technician.' },
-          { title: 'Self-service App Store', badge: 'Software', description: 'IT-approved catalogue installable with one click, no administrator password.' },
+          { title: 'Self-service App Store', badge: 'Software', description: 'IT-approved catalogue installable without an administrator password.' },
           { title: 'Diagnostics and TPM identity', badge: 'Debug', description: 'Service status, active transport (NATS/REST), SMBIOS UUID, TPM 2.0 EK and real-time logs.' },
         ],
       },
@@ -97,7 +97,7 @@ export const operationEnSections: DocSection[] = [
           },
           {
             title: '4. Open the endpoint detail',
-            description: 'The detail page holds Info/Extras, Inventory, Sensors, Applications, Network, Policies and Logs, plus the remote debug console and the chat with the user.',
+            description: 'The detail page groups Info, Extras, applications, updates, printers, network, autoruns, policies, sensors, tickets, labels and logs, plus the remote debug console and the chat with the user.',
             route: 'Web Console → Agents → Detail (/agents/:id)',
           },
           {
@@ -111,12 +111,17 @@ export const operationEnSections: DocSection[] = [
         caption: 'Agent detail tabs',
         headers: ['Tab', 'Content', 'Typical use'],
         rows: [
-          ['Info / Extras', 'Hardware, OS, user, IP, last check-ins and custom fields', 'Identify the machine and look up AnyDesk/TeamViewer IDs'],
-          ['Inventory', 'Detailed hardware, disks, network, printers and installed software', 'Audits and upgrade planning'],
+          ['Info', 'Endpoint summary, hardware (CPU, memory, disks, motherboard, BIOS), heartbeat card and highlighted fields', 'Identify the machine, check health and see the P2P peer counter'],
+          ['Extras', 'Custom fields visible in the portal, with type, capabilities and audit', 'Look up AnyDesk/TeamViewer ID and metadata'],
+          ['Applications', 'Installed software, catalogue and store packages', 'Check versions and remove unauthorized software'],
+          ['Updates', 'Windows Update inventory and installation (WUA)', 'Check pending updates and patch compliance'],
+          ['Printers', 'Installed printers and shares', 'Print diagnostics'],
+          ['Network', 'Adapters, listening ports and open connections', 'Investigate connectivity and ports (does not display P2P)'],
+          ['Autoruns', 'Startup items and scheduled tasks', 'Audit what runs at boot'],
+          ['Policies', 'Effective configuration applied to the agent and P2P preload (cached installers)', 'Understand why a policy is in effect and pre-load packages'],
           ['Sensors', 'Current state, sparklines, thresholds, failures and history', 'Proactive diagnosis and fix validation'],
-          ['Applications', 'Installed software, catalogue and store packages', 'Check versions and remove unauthorised software'],
-          ['Network', 'Interfaces, latency, DNS, LAN proxy and P2P', 'Investigate connectivity and bandwidth'],
-          ['Policies', 'Effective configuration applied to the agent', 'Understand why a policy is in effect'],
+          ['Tickets', 'Tickets linked to the endpoint', 'Service context'],
+          ['Notes', 'Team notes about the endpoint', 'Record the service'],
           ['Logs', 'Agent events, executions and errors', 'Investigate isolated failures'],
         ],
       },
@@ -139,6 +144,46 @@ export const operationEnSections: DocSection[] = [
         ],
       },
       {
+        type: 'steps',
+        title: 'Viewing and refreshing inventory',
+        items: [
+          {
+            title: '1. View the inventory in the agent detail',
+            description: 'The Info tab shows hardware, OS and version, processor, memory, disks and BIOS; the Applications tab lists installed software; the Network tab covers adapters, listening ports and open connections; Printers and Autoruns complete the view. There is no tab named "Inventory": the data is distributed across these tabs.',
+            route: '/agents/:id',
+          },
+          {
+            title: '2. Understand the automatic refresh',
+            description: 'The Agent collects and sends inventory on the synchronization cycle. Software inventory follows InventoryIntervalHours (default 24 h), configurable through inherited Server → Client → Site configuration. Collection is incremental, with a hash/sync manifest, so unchanged data is not resent.',
+            route: 'Server/Client/Site configuration · InventoryIntervalHours',
+          },
+          {
+            title: '3. Request a full on-demand re-collection',
+            description: 'In the agent detail, open the actions menu and choose "Recoletar inventário" (also available in bulk as "Atualizar inventário" in the list). The modal lists the collections: hardware (CPU, memory, disks, BIOS), installed software, printers, listening ports, open connections, startup items and scheduled tasks. The Windows Update scan is optional and checked by default; it is the slowest collection. Click "Recoletar".',
+            route: '/agents/:id → actions menu → Recoletar inventário · /agents → Atualizar inventário',
+          },
+          {
+            title: '4. Check the outcome and use the data in reports',
+            description: 'The re-collection is asynchronous: the response confirms dispatch, and the result appears when the Agent sends the inventory (if it is offline, the request stays queued and runs on reconnection). In Reports → Run, use the datasets agentHardware (OS, processor, memory, GPU, disks, BIOS and inventory collected at), softwareInventory (software per agent), agentInventoryComposite (software + hardware), agentDisks, networkAdapters, printers, listeningPorts and agents.',
+            route: '/reports/run · datasets agentHardware, softwareInventory, agentInventoryComposite, agentDisks, networkAdapters, printers, listeningPorts, agents',
+          },
+        ],
+      },
+      {
+        type: 'accordion',
+        title: 'Windows Server-specific inventory',
+        items: [
+          {
+            summary: 'Resources collected on Windows Server 2016 or later',
+            paragraphs: [
+              'When the feature is installed on the host, the Agent collects: Windows roles and features (name, display name, installed flag and install state, via Get-WindowsFeature with DISM fallback); Hyper-V virtual machines (state, assigned memory, uptime, generation and Integration Services version); RAID and BMC (CLI detection, with read-only controller status, virtual/physical disks and degraded disks; the BMC tool is reported by presence only, without querying it).',
+              'Storage Spaces (pools, health, size, allocated and disk count), RDS sessions when the host is a Session Host (via qwinsta) and the failover cluster (nodes, resources, quorum and degraded resource count) are also included. These blocks are conditional: on Windows clients they remain empty, and a collection failure is non-fatal.',
+              'The API persists the data in typed inventory tables (agent_windows_roles, agent_raid_controllers, agent_virtual_machines, agent_clusters, agent_storage_pools, agent_rds_sessions). In this version there are no dedicated Console cards or report dataset fields for them; query them through the agent inventory in the API.',
+            ],
+          },
+        ],
+      },
+      {
         type: 'callout',
         tone: 'info',
         title: 'Remote debug console',
@@ -151,14 +196,14 @@ export const operationEnSections: DocSection[] = [
     part: 'operation',
     navLabel: '2.3. Automatic labels',
     badge: 'Part 2 · Chapter 3 · Segmentation',
-    title: 'Automatic labels: tag the fleet by rule, not by hand',
+    title: 'Automatic labels: rule-based fleet segmentation',
     lead: 'Labels are tags applied automatically to machines that satisfy an expression. They become a fleet filter and, above all, the scope of automation tasks and policies.',
     blocks: [
       {
         type: 'paragraphs',
         items: [
-          'A label rule has a NAME, a LABEL (the tag to be applied), an application MODE and an EXPRESSION combining conditions with AND/OR.',
-          'Evaluation uses the inventory the agent already sends (OS, hardware, software, disks and custom fields), so the label stays correct on its own as machines change.',
+          'A label rule has a name, a label (the tag to be applied), an application mode and an expression combining conditions with AND/OR.',
+          'Evaluation uses the inventory the agent already sends (OS, hardware, software, disks and custom fields), so labels follow fleet changes without manual maintenance.',
         ],
       },
       {
@@ -168,8 +213,8 @@ export const operationEnSections: DocSection[] = [
         rows: [
           ['Apply only', 'Adds the label when the condition is true; never removes it', 'The label may stick if the machine stops matching'],
           ['Apply and remove', 'Adds when it matches and removes when it stops matching (automatic labels only)', 'Never touches manual labels'],
-          ['Manual', 'The rule does not act on its own: the label is available for manual application on the agent detail', 'Useful for process tags (e.g. "Under audit")'],
-          ['Remove manual labels', 'Removes MANUAL labels while the condition is true, with an Exact, Prefix or Regex target', 'Never removes protected labels'],
+          ['Manual', 'The rule does not apply automatically: the label is available for manual application on the agent detail', 'Useful for process tags (e.g. "Under audit")'],
+          ['Remove manual labels', 'Removes manual labels while the condition is true, with an Exact, Prefix or Regex target', 'Protected labels are not removed'],
         ],
       },
       {
@@ -267,7 +312,7 @@ export const operationEnSections: DocSection[] = [
         type: 'callout',
         tone: 'tip',
         title: 'What it is for in practice',
-        text: 'Once created, the label becomes a task scope (Included/Excluded Tags), a filter in the agent list and a grouping in reports. It is the cheapest way to apply a policy only to the right part of the fleet.',
+        text: 'Once created, the label becomes a task scope (Included/Excluded Tags), a filter in the agent list and a grouping in reports. It is a reusable way to apply a policy only to the relevant part of the fleet.',
       },
     ],
   },
@@ -290,7 +335,7 @@ export const operationEnSections: DocSection[] = [
           ['Processes', 'List, terminate and start processes with a guard', 'Destructive actions require confirmation'],
           ['Registry', 'Registry editor blocking SAM/SECURITY/LSA and Run/RunOnce', 'Fail-closed guard on the agent'],
           ['LAN HTTP/WS proxy', 'Forwards LAN requests through the endpoint (e.g. reach a printer panel)', 'Allowlist in /settings/proxy-policy'],
-          ['WebRDP / RDP tunnel', 'Multiplexed tunnel to TermService, ephemeral port on 127.0.0.1', '/settings/remote-webrtc and the NoRdp=128 right'],
+          ['WebRDP / RDP tunnel', 'Multiplexed tunnel to TermService, ephemeral port on 127.0.0.1', '/settings/remote-webrtc; session flag NoRdp=128 restricts RDP'],
           ['Screen over WebRTC', 'WebRTC transport negotiated by the server, with fallback to the NATS path', '/settings/remote-webrtc (preferred transport and limits)'],
           ['Remote debug log level', 'Live log level change (e.g. info → debug) during a diagnostics session', 'Remote debug console (/agents/remote-debug-console)'],
         ],
@@ -311,7 +356,7 @@ export const operationEnSections: DocSection[] = [
           },
           {
             title: '3. Announce it and keep the banner visible',
-            description: 'During the session a floating banner stays visible to the user and is excluded from capture — the employee always knows they are being assisted.',
+            description: 'During the session a floating banner stays visible to the user and is excluded from capture — the user is informed that a session is active.',
           },
           {
             title: '4. Close cleanly',
@@ -330,10 +375,10 @@ export const operationEnSections: DocSection[] = [
         title: 'Rights, limits and transparency',
         items: [
           {
-            summary: 'Rights per role (NoProxy, NoRdp)',
+            summary: 'Session restrictions (NoProxy, NoRdp)',
             paragraphs: [
-              'Rights become ACLs in the NATS session and an ephemeral ticket: NoProxy=64 blocks the LAN proxy and NoRdp=128 blocks WebRDP for that technician.',
-              'Without the right, the capability is not shown in the interface and the server refuses to issue the ticket.',
+              'Session rights (RemoteSessionRights) become ACLs in the NATS session and an ephemeral ticket: NoProxy=64 blocks the LAN proxy and NoRdp=128 blocks WebRDP for that session. They are flags in the session-start request, not RBAC permission codes.',
+              'The role must grant the permission for the session type; the requested restrictions are then applied to the session ACLs.',
             ],
             route: '/identity/roles',
           },
@@ -360,8 +405,8 @@ export const operationEnSections: DocSection[] = [
     part: 'operation',
     navLabel: '2.5. Script library',
     badge: 'Part 2 · Chapter 5 · Scripts',
-    title: 'Script library: write once, use across the whole fleet',
-    lead: 'Versioned, parameterised scripts replace the famous "command only one person knows". They can read custom fields, write results back and become sensors.',
+    title: 'Script library: versioned scripts for the fleet',
+    lead: 'Versioned, parameterised scripts replace ad-hoc commands known to a single operator. They can read custom fields, write results back and become sensors.',
     blocks: [
       {
         type: 'steps',
@@ -427,13 +472,13 @@ exit 0`,
       },
       {
         type: 'table',
-        caption: 'Mandatory best practices',
+        caption: 'Recommended practices',
         headers: ['Practice', 'Why'],
         rows: [
           ['Handle errors and exit with the correct code', 'A collector task only writes on success'],
           ['Keep output short and objective', 'The result is truncated and kept in the service history'],
           ['Never interpolate sensitive data on the command line', 'Secret fields never appear in clear text'],
-          ['Test on a pilot endpoint', 'Avoids surprises on 2,000 machines'],
+          ['Test on a pilot endpoint', 'Limits the blast radius of a change across the fleet'],
           ['Version instead of overwriting', 'Enables auditing and rollback'],
         ],
       },
@@ -508,12 +553,12 @@ exit 0`,
         type: 'callout',
         tone: 'info',
         title: 'P2P distribution inside the Site',
-        text: 'Large packages are replicated between the site agents themselves over libp2p: the first endpoint downloads from the WAN and the rest copy over the LAN, verified by SHA-256. This drastically reduces the client link consumption.',
+        text: 'Large packages are replicated between available peer agents over libp2p: the first endpoint downloads from the WAN and the rest copy over the LAN, verified by SHA-256. This reduces WAN consumption.',
       },
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Start small',
+        title: 'Pilot before fleet rollout',
         text: 'Always test the task on a pilot agent and then on a small site. Removal actions and custom commands have no automatic undo.',
       },
     ],
@@ -575,7 +620,7 @@ exit 0`,
         type: 'callout',
         tone: 'tip',
         title: 'Installation without an administrator password',
-        text: 'The App Store exists exactly for this: the employee clicks Install and the SYSTEM service performs the installation. Nobody needs administrative credentials to get approved software.',
+        text: 'The App Store allows approved software to be installed without administrative credentials: the employee selects Install and the SYSTEM service performs the installation.',
       },
       {
         type: 'callout',
@@ -681,7 +726,7 @@ exit 0`,
         items: [
           'Possible states: Passing, Warning, Failing, Unknown (collection error), Pending (awaiting the first reading) and Stale (no recent data). A Failing state is never masked by Stale.',
           'The Bandwidth, DiskIo, EventLogRate, SmartStatus, CertificateExpiry, DefenderStatus, BitLocker and ADConsistency collectors are native to the Windows agent; on platforms without a collector the type returns Unknown with RunError instead of inventing a value.',
-          'Comparison is strict and in floating point, without rounding first: 15.0% free with a 15% warning threshold still passes. FailsBeforeAlert (default 2) controls only the ALERT — the interface shows the real state on the first failure. During the maintenance window the state updates but the alert is not triggered.',
+          'Comparison is strict and in floating point, without rounding first: 15.0% free with a 15% warning threshold still passes. FailsBeforeAlert (default 2) controls only the alert — the interface shows the actual state on the first failure. During the maintenance window the state updates but the alert is not triggered.',
           'Two form options deserve attention: sustainSamples (hysteresis) requires N consecutive readings in the same condition before the state changes, preventing alerts from isolated spikes; and restartIfStopped, available for Service sensors, tells the agent to try restarting a stopped service — the attempt becomes evidence (restartAttempted / restartSucceeded) while the server still decides the final state.',
         ],
       },
@@ -790,7 +835,7 @@ exit 0`,
       },
       {
         type: 'code',
-        title: 'EXAMPLE 1 — Compliance sensor: are AnyDesk and TeamViewer installed? What is the ID?',
+        title: 'Example 1 — Compliance sensor: AnyDesk and TeamViewer presence and IDs',
         language: 'powershell',
         snippet: `# Channels declared on the sensor: anydesk_installed, teamviewer_installed
 # Suggested thresholds: either channel = 1 is Passing; 0 is Critical/Failing
@@ -845,7 +890,7 @@ exit 0`,
       },
       {
         type: 'code',
-        title: 'EXAMPLE 1 — Extractors and exit code map to paste into the editor',
+        title: 'Example 1 — Extractors and exit code map for the editor',
         language: 'json',
         snippet: `// Extractors (ExtractorsJson): one mdz extractor per declared channel
 [
@@ -862,7 +907,7 @@ exit 0`,
       },
       {
         type: 'code',
-        title: 'EXAMPLE 2 — Backup health and log queue sensor',
+        title: 'Example 2 — Backup health and log queue sensor',
         language: 'powershell',
         snippet: `# Declared channels: backup_service (1/0), log_mb (numeric), errors_last_hour (numeric)
 $ErrorActionPreference = 'SilentlyContinue'
@@ -895,13 +940,13 @@ exit 0`,
         type: 'callout',
         tone: 'info',
         title: 'Sensor or custom field?',
-        text: 'Use a SENSOR when you want state, threshold, history, chart and alert (for example: any remote access tool missing). Use a CUSTOM FIELD with a collector task when you want to STORE a textual value for lookup and filtering (for example: that machine AnyDesk ID). The example in chapter 1.8 shows collection writing into a custom field.',
+        text: 'Use a sensor for state, thresholds, history, charts and alerts (for example: a missing remote access tool). Use a custom field with a collector task to store a textual value for lookup and filtering (for example: the AnyDesk ID of a machine). The example in chapter 1.8 shows collection writing into a custom field.',
       },
       {
         type: 'callout',
         tone: 'warning',
         title: 'The channel name is a contract',
-        text: 'The key emitted in MDZ_METRIC must be exactly the key declared on the sensor and in the extractor. A wrong key raises no visible error: the channel simply stays empty.',
+        text: 'The key emitted in MDZ_METRIC must match the key declared on the sensor and in the extractor. A wrong key raises no visible error: the channel stays empty.',
       },
     ],
   },
@@ -942,27 +987,45 @@ exit 0`,
             route: 'Reports → Templates (/reports/templates) · Catalogue (/reports/templates/catalog)',
           },
           {
-            title: '2. Run on demand',
-            description: 'Parameterise client, site, period and format and generate it on the spot to check the result.',
+            title: '2. Run on demand and apply quick filter presets',
+            description: 'Choose the template and scope. When the template defines sampleFilterPresets, the Presets Rápidos buttons apply the saved filters, ordering and dates; date-enabled templates also offer Hoje, Últimos 7 dias and Últimos 30 dias. Then select Executar Relatório or Visualizar / PDF to validate the result.',
             route: 'Reports → Run (/reports/run)',
           },
           {
-            title: '3. Schedule delivery',
+            title: '3. Example: build a software inventory by Site',
+            description: 'Use the software inventory template (dataset softwareInventory). Apply the Por cliente/site preset or start from Inventario completo, set clientId and siteId, and choose columns such as agentHostname, softwareName, publisher, version and lastSeenAt. For hardware, use dataset agentHardware with siteName, agentHostname, osName, processor, totalMemoryGB, totalDisksCount and collectedAt; for hardware and software per agent in one source, use agentInventoryComposite. These datasets accept siteId or agentId filters and can be joined on agentId. The seeded software inventory template allows at most 10,000 rows and defaults to 1,000.',
+            route: 'Reports → Templates (/reports/templates) · Run (/reports/run)',
+          },
+          {
+            title: '4. Schedule delivery',
             description: 'Create recurring schedules with recipients and format (XLSX, CSV or Markdown) using the Site time zone. PDF generation no longer runs on the server: use the HTML report preview and browser printing when you need a PDF.',
             route: 'Reports → Schedules (/reports/schedules)',
           },
           {
-            title: '4. Audit the history',
+            title: '5. Audit the history',
             description: 'Every execution is recorded with status, size and destination, letting you prove delivery to the client.',
             route: 'Reports → Executions (/reports/executions)',
           },
         ],
       },
       {
+        type: 'table',
+        caption: 'Inventory report example: hardware by Site (agentHardware dataset)',
+        headers: ['Item', 'Configuration'],
+        rows: [
+          ['Dataset', 'agentHardware ("Agent Hardware"): one row per agent, with hardware and OS data'],
+          ['Columns', 'agentHostname, osName, osVersion, osBuild, osArchitecture, processor, processorCores, processorThreads, totalMemoryGB, gpuModel, totalDisksCount, biosVersion, biosManufacturer, biosDate, inventoryCollectedAt, collectedAt'],
+          ['Filters', 'siteId (or agentId)'],
+          ['Execution and output', 'Run at /reports/run with XLSX, CSV or Markdown output; schedule at /reports/schedules in the Site time zone'],
+          ['Other inventory datasets', 'softwareInventory (software per agent), agentInventoryComposite (software + hardware), agentDisks, networkAdapters, printers, listeningPorts and agents'],
+          ['Limit', 'There is no report dataset for the Windows Server blocks (roles, Hyper-V, RAID/BMC, cluster, Storage Spaces) in this version'],
+        ],
+      },
+      {
         type: 'callout',
         tone: 'tip',
         title: 'Sensor dataset',
-        text: 'The AgentSensors dataset returns one row per agent/sensor/target with status, severity, channel, value, limits, failures and last collection. It is the ideal base for the monthly monitoring report delivered to the client.',
+        text: 'The agentSensors dataset returns one row per agent/sensor/target with status, severity, channel, value, limits, failures and last collection. It is the base for the monthly monitoring report delivered to the client.',
       },
     ],
   },
@@ -972,7 +1035,7 @@ exit 0`,
     navLabel: '2.12. Tickets & Service Board',
     badge: 'Part 2 · Chapter 12 · Service Desk',
     title: 'Tickets: queue, device context, SLA and automatic creation',
-    lead: 'The DiscoveryRMM Service Desk is born inside the RMM: the ticket already knows which machine it is, what the sensors say and which technician can act.',
+    lead: 'The DiscoveryRMM Service Desk is integrated into the RMM: the ticket already knows which machine it is, what the sensors report and which technician can act.',
     blocks: [
       {
         type: 'table',
@@ -983,9 +1046,9 @@ exit 0`,
           ['Tickets (list/Kanban)', '/tickets', 'Queue with filters by department, priority, status, technician and SLA risk'],
           ['Ticket detail', '/tickets/:id', 'Device context, timeline, live chat and actions'],
           ['Ticket alerts', '/tickets/alerts', 'Alert rules by time/condition'],
-          ['SLA', '/tickets/sla', 'Targets, calendars and service profiles'],
-          ['CSAT', '/tickets/csat', 'Satisfaction surveys and indicators'],
-          ['Macros', '/tickets/macros', 'Response + status + assignment in one click'],
+          ['SLA', '/tickets/sla', 'SLA calendars, holidays, escalation rules and service profiles'],
+          ['CSAT', '/tickets/csat', 'CSAT results by department, technician and machine'],
+          ['Macros', '/tickets/macros', 'Response, status change and assignment in one action'],
           ['Templates', '/tickets/templates', 'Structured intake'],
           ['Workflow', '/settings/workflow · /settings/workflow-profiles', 'States, transitions and per-client profiles'],
           ['Auto-Tickets', '/tickets/auto-policy · /tickets/auto-rules', 'Automatic creation from sensors/events'],
@@ -1012,13 +1075,50 @@ exit 0`,
           },
           {
             title: '4. Meet the SLA',
-            description: 'First response and resolution targets inside the client business hours, with calendars per region.',
+            description: 'The workflow profile sets the SLA target in hours and its calendar defines the working hours in which the clock runs; SlaWarningPercent sets the early-warning threshold.',
           },
           {
             title: '5. Close and measure',
             description: 'Close in the workflow final state and track CSAT. A ticket closed by a recovered sensor must leave through the configured IsFinal state.',
           },
         ],
+      },
+      {
+        type: 'steps',
+        title: 'Configuring SLA, calendars and CSAT',
+        items: [
+          {
+            title: '1. Create the SLA calendar',
+            description: 'At /tickets/sla, select Novo calendário. Set the name, optional Client (leave it blank for a global calendar), timezone (IANA), working days, start and end hour (0–23 and 1–24) and whether it is the default calendar for the scope. Select Criar calendário to save. The Client of an existing calendar cannot be changed; create a new calendar to change the scope.',
+            route: '/tickets/sla',
+          },
+          {
+            title: '2. Add holidays',
+            description: 'On the calendar, open Feriados and choose the holiday type: fixed date, day/month recurring (year ignored) or relative (nth weekday/working day of a month); enter the name and date or recurrence. Select Adicionar feriado. These dates are excluded from the SLA working time.',
+            route: '/tickets/sla (calendar → Feriados)',
+          },
+          {
+            title: '3. Link the calendar to a workflow profile',
+            description: 'At /settings/workflow-profiles, create or edit a profile: Department, Name, SLA (hours) of at least 1, default priority, SLA warning (%) and SLA calendar. Without a profile no SLA is calculated for the ticket; without a calendar the SLA clock runs 24x7. A blank warning percentage falls back to the 80% default.',
+            route: '/settings/workflow-profiles',
+          },
+          {
+            title: '4. Add escalation rules',
+            description: 'At /tickets/sla, select Nova regra. Rules are bound to a workflow profile: choose the trigger at a percentage of the SLA and/or hours before its due date, the cooldown in minutes (default 360), reassignment to a user or department, priority bump and notification of the assignee. Create the rule and confirm that it is active.',
+            route: '/tickets/sla (Regras de escalonamento)',
+          },
+          {
+            title: '5. Collect and review CSAT',
+            description: 'CSAT has no separate enable/disable setting in the code. After a ticket is closed, the requester can rate the service from 1 to 5 stars with optional feedback, normally from the Agent chat and also from the ticket detail. At /tickets/csat, filter by period, Client and Department to see the score distribution, response rate and averages by department, technician and machine.',
+            route: '/tickets/csat',
+          },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'info',
+        title: 'Current SLA and CSAT field coverage',
+        text: 'The workflow profile form edits SlaHours (shown as SLA in hours), DefaultPriority, SlaWarningPercent and SlaCalendarId. The workflow profile model also stores FirstResponseSlaHours (default 4 h) and the ticket stores the first-response expiry, but the current form does not expose that field; do not assume two configurable targets from this screen. /tickets/csat is a read-only report of ratings collected after closure; the survey question and feedback field are fixed in the ticket rating card.',
       },
       {
         type: 'accordion',
@@ -1042,7 +1142,7 @@ exit 0`,
           {
             summary: 'Rules, deduplication and dry-run',
             paragraphs: [
-              'Rules at /tickets/auto-rules define which alert opens a ticket, with deduplication and cooldown so you do not create ten tickets from the same sensor.',
+              'Rules at /tickets/auto-rules define which alert opens a ticket, with deduplication and cooldown to prevent duplicate tickets from the same sensor.',
               'Always run the dry-run before enabling: it shows exactly what would have happened.',
             ],
             route: '/tickets/auto-rules',
@@ -1051,7 +1151,7 @@ exit 0`,
             summary: 'Auto-assignment, AI learning and ticket difficulty',
             paragraphs: [
               'Automatic assignment starts from the department: tickets that already arrived with an explicit assignee are not reassigned, and a department without a configured strategy does not trigger automatic assignment either.',
-              'When the department strategy is AI triage, the ticket enters the triage queue (optionally on creation) instead of receiving an immediate assignee. The department mode defines whether the AI only suggests (a human confirms) or assigns on its own.',
+              'When the department strategy is AI triage, the ticket enters the triage queue (optionally on creation) instead of receiving an immediate assignee. The department mode defines whether the AI only suggests (a human confirms) or assigns automatically.',
               'Learning has two independent axes — technician skills and weight recalibration — each with three modes: Off, Suggest (generates suggestions the manager approves; default) and Auto (applies within the configured limits). Manual assignee changes feed that learning.',
               'Ticket difficulty is estimated heuristically from the ticket signals and similar tickets, with the rationale recorded — it is triage input, not a promise of resolution time.',
             ],
@@ -1087,7 +1187,7 @@ exit 0`,
         type: 'callout',
         tone: 'tip',
         title: 'Chat in a dedicated window',
-        text: 'The ticket conversation opens in its own window (/tickets/:id/chat), so it stays alive even if you navigate to another Console screen — just like remote access.',
+        text: 'The ticket conversation opens in its own window (/tickets/:id/chat), so it stays open while you navigate to another Console screen, as with remote access.',
       },
     ],
   },
@@ -1097,7 +1197,7 @@ exit 0`,
     navLabel: '2.13. Knowledge, AI & MCP',
     badge: 'Part 2 · Chapter 13 · Knowledge and AI',
     title: 'Knowledge base, tier-1 AI and tool governance',
-    lead: 'The DiscoveryRMM AI is not a loose chatbot: it answers from your knowledge base and only uses the MCP tools you authorise.',
+    lead: 'The DiscoveryRMM AI is a policy-governed assistant: it answers from your knowledge base and uses only the MCP tools you authorize.',
     blocks: [
       {
         type: 'steps',
@@ -1137,7 +1237,7 @@ exit 0`,
         type: 'callout',
         tone: 'warning',
         title: 'Governance first',
-        text: 'Enable only the MCP tools the AI really needs. An enabled tool is the ability to act on the endpoint: treat the list as an administrative permission, not as a catalogue.',
+        text: 'Enable only the MCP tools the AI needs. An enabled tool grants the ability to act on the endpoint: treat the list as an administrative permission, not as a catalogue.',
       },
       {
         type: 'callout',
@@ -1181,7 +1281,7 @@ exit 0`,
     navLabel: '2.14. Cross-module integrations',
     badge: 'Part 2 · Chapter 14 · Integrations',
     title: 'How modules talk to each other (and why it matters)',
-    lead: 'DiscoveryRMM value lies in cross-domain automation. See the flows that span modules and a real incident narrated end to end.',
+    lead: 'Cross-domain automation is a core part of DiscoveryRMM. This chapter describes flows across modules and an end-to-end incident example.',
     blocks: [
       {
         type: 'table',
@@ -1218,7 +1318,7 @@ exit 0`,
             description: 'In the ticket, the technician opens the remote terminal and runs the cleanup script from the library. The script writes the freed space into a collector custom field.',
           },
           {
-            title: '5. The loop closes by itself',
+            title: '5. The loop closes automatically',
             description: 'On the next collection the sensor is Passing again, the resolution event is recorded and the ticket moves to the final state. CSAT is sent to the employee.',
           },
         ],
@@ -1227,7 +1327,7 @@ exit 0`,
         type: 'callout',
         tone: 'info',
         title: 'One context store',
-        text: 'Because inventory, sensors, tickets and automation live on the same server, every human action has the technical context right next to it. That is what separates an RMM with coupled ITSM from two tools glued together by an integration.',
+        text: 'Because inventory, sensors, tickets and automation share the same server, each action has the technical context next to it. This shared context distinguishes an RMM with integrated ITSM from separate products joined by an integration.',
       },
     ],
   },
@@ -1237,13 +1337,13 @@ exit 0`,
     navLabel: '2.15. Endpoint lifecycle',
     badge: 'Part 2 · Chapter 15 · Lifecycle',
     title: 'Lifecycle: approve, move, power, notify and remove endpoints',
-    lead: 'Once the agent is in, real operations involve approving zero-touch, transferring across clients/sites, powering on and off, collecting on demand and removing safely — with no ghost machines left behind.',
+    lead: 'After enrollment, operations include approving zero-touch endpoints, transferring agents between clients and sites, power actions, on-demand collection and safe removal without orphan records.',
     blocks: [
       {
         type: 'paragraphs',
         items: [
           'The Console exposes lifecycle operations beyond a simple "restart": zero-touch provisioning approval, advanced power (including firmware/BIOS restart and Wake-on-LAN), agent transfer across scopes, on-demand collection of volatile data and a two-step removal flow (trash → permanent delete) with a re-sendable remote uninstall.',
-          'The principle is to never lose the trail: nothing is deleted outright. First the endpoint leaves the normal listing (trash), then you decide whether to restore it or remove it for good — and the remote uninstall is a trackable command with a visible outcome (sent now or queued).',
+          'The removal flow preserves the trail: the endpoint first leaves the normal listing (trash) and can be restored; permanent deletion is a separate decision. The remote uninstall is a trackable command with a visible outcome (sent now or queued).',
         ],
       },
       {
@@ -1286,7 +1386,7 @@ exit 0`,
           },
           {
             title: '5. Delete permanently only at the end',
-            description: 'Permanent removal (hard delete) is irreversible. When the agent has linked tickets you must confirm with force: the service history is preserved, just without the link to the device.',
+            description: 'Permanent removal (hard delete) is irreversible. When the agent has linked tickets you must confirm with force: the service history is preserved, without the link to the device.',
             route: 'Agents → Trash → Remove permanently',
           },
         ],
@@ -1322,12 +1422,12 @@ exit 0`,
     navLabel: '2.16. Governance & administration',
     badge: 'Part 2 · Chapter 16 · Governance',
     title: 'Governance: API tokens, tamper-evident audit and background processing',
-    lead: 'Administrative capabilities that sustain integrations, compliance and server performance — and that are almost always invisible in day-to-day operations.',
+    lead: 'Administrative capabilities that support integrations, compliance and server performance, often outside day-to-day operations.',
     blocks: [
       {
         type: 'paragraphs',
         items: [
-          'External integrations must not use a technician password. That is what API Tokens are for: machine credentials bound to a user and subject to that user permissions, with a public prefix, a secret and revocation.',
+          'External integrations must not use a technician password. API tokens provide machine credentials bound to a user and subject to that user permissions, with a public prefix, a secret and revocation.',
           'On the compliance side, the audit tables use a hash chain (prev_hash → entry_hash), so editing an old row breaks the proof. On the performance side, the technician metrics and the AI ticket triage cycles run in the background, in batches and with a per-client quota, instead of computing everything inside the request.',
         ],
       },
@@ -1401,7 +1501,7 @@ curl -sS https://rmm.company.com/api/v1/clients \\
           },
           {
             title: '5. Review AI costs and limits',
-            description: 'Track consumption per model and adjust budget/limits before cost leaves the curve.',
+            description: 'Track consumption per model and adjust budgets and limits before they are exceeded.',
             route: 'Settings → AI cost (/settings/ai-cost)',
           },
         ],
@@ -1446,7 +1546,7 @@ curl -sS https://rmm.company.com/api/v1/clients \\
       {
         type: 'paragraphs',
         items: [
-          'Rules are evaluated in this order: (1) anyone with global Tickets access passes everything; (2) VIEW depends on the Client/Site ACL (legacy behaviour, preserved); (3) HANDLE requires being an active member of the ticket department team; (4) CLOSE requires being able to handle it, or being the requester when the destination is a final state.',
+          'Rules are evaluated in this order: (1) global Tickets access allows viewing, handling and closing any ticket; (2) view depends on the Client/Site ACL (legacy behaviour, preserved); (3) handle requires active membership of the ticket department team; (4) close requires handling permission, or being the requester when the destination is a final state',
           'The ticket department is resolved with one-hop inheritance from the parent GLOBAL department, using the same resolver as the rest of the platform. Tickets without a department are treated as having no team: only global access can handle them.',
         ],
       },
@@ -1456,9 +1556,9 @@ curl -sS https://rmm.company.com/api/v1/clients \\
         headers: ['#', 'Rule', 'Effect'],
         rows: [
           ['1', 'Global Tickets access', 'Allows viewing, handling and closing any ticket (does not regress previous behaviour)'],
-          ['2', 'Client/Site ACL (VIEW)', 'Defines who sees the ticket within the client or site scope'],
-          ['3', 'Department team (HANDLE)', 'Only an active member of the ticket department team can handle it (with parent department inheritance)'],
-          ['4', 'Requester on a final state (CLOSE)', 'Whoever opened the ticket may close it when the destination is a final state'],
+          ['2', 'Client/Site ACL (view)', 'Defines who sees the ticket within the client or site scope'],
+          ['3', 'Department team (handle)', 'Only an active member of the ticket department team can handle it (with parent department inheritance)'],
+          ['4', 'Requester on a final state (close)', 'Whoever opened the ticket may close it when the destination is a final state'],
           ['—', 'Ticket without department', 'No team: only global access can handle it'],
         ],
       },
@@ -1481,7 +1581,7 @@ curl -sS https://rmm.company.com/api/v1/clients \\
         items: [
           {
             title: '1. Populate the department teams',
-            description: 'Create the departments and add the technicians who really work in each one. Without that, handling is restricted to whoever has global access.',
+            description: 'Create the departments and add the technicians who work in each one. Without that, handling is restricted to whoever has global access.',
             route: '/tickets/departments',
           },
           {
@@ -1549,7 +1649,7 @@ curl -sS https://rmm.company.com/api/v1/clients \\
         items: [
           {
             title: '1. Check the command history',
-            description: 'The real outcome (published, delivered, executed, failed or expired by retention) is in the command history — not in the interface toast.',
+            description: 'The actual outcome (published, delivered, executed, failed or expired by retention) is in the command history — not in the interface toast.',
             route: 'Agents → command history · Operations (/automation/operations)',
           },
           {
@@ -1594,9 +1694,18 @@ curl -sS https://rmm.company.com/api/v1/clients \\
             summary: 'P2P bootstrap and preload',
             paragraphs: [
               'A new node joins the mesh through onboarding (/p2p/config/onboard): the agent obtains credentials with a 30-minute deploy key, retries as often as needed while it has no credentials (one attempt at a time, with a 40 s budget) and rechecks peers every 60 s.',
-              'Preload (the p2ppreload command and the policy-sync PreloadPackages) makes ALL agents in the scope receive the request, but only the HIGHEST-SCORE one downloads first: each waits a delay proportional to its position in the local score (a machine with more free CPU/RAM waits less). An in-memory lock prevents the same package from being preloaded twice through different paths.',
+              'Preload (the p2ppreload command and the policy-sync PreloadPackages) makes all agents in the scope receive the request, but only the highest-score agent downloads first: each waits a delay proportional to its position in the local score (a machine with more free CPU/RAM waits less). An in-memory lock prevents the same package from being preloaded twice through different paths.',
             ],
             route: 'P2P API /p2p/config/onboard · p2ppreload command',
+          },
+          {
+            summary: 'P2P distribution in practice',
+            paragraphs: [
+              'Prerequisites: the agents must belong to the same Client (the P2P mesh is scoped by clientId) and be reachable on the same LAN or multicast domain. mDNS discovery uses UDP 5353 and is skipped when the active Windows network profile is exclusively Public. The installer adds domain/private inbound rules for the service program and for the P2P ports (TCP 41080-41120 and 41121; UDP 41121). VLAN segmentation, client isolation, a public network profile or blocked multicast prevent discovery even when both agents are online in the Console.',
+              'Validate with two agents. On the first agent, open Políticas → Pré-carga P2P and preload a package (Pré-carregar pendentes or Pré-carregar outro app); the list shows Em cache local, Na rede (n peer(s)) or Não baixado. On the second agent, check the P2P field on the heartbeat card of the agent detail (peer count) and confirm the preload list. The Network (Rede) tab lists adapters, listening ports and open connections; it is not the P2P peer display. The Dashboard P2P Metrics card reports active agents, active seeders, replication success rate, bytes served and downloaded, and the last telemetry time for the selected window. Discovery is periodic: the LAN probe starts after about 12 s and repeats every 2 minutes, so allow time after the second agent comes online.',
+              'Preload via command: the same operation can be sent as the p2ppreload command (or triggered by PreloadPackages in policy sync). It coordinates download order by local score and stores the artifact in the P2P cache without installing it; the pin flag keeps the installer in cache beyond the default TTL.',
+              'Fallback and diagnosis: when no peer has the artifact, custom installers are downloaded from the API server and Winget/Chocolatey packages use their normal download path. A stale peer entry is discarded and the next candidate is tried. If the peer count stays zero, confirm the same Client and LAN, the network profile, UDP 5353 and the firewall rules, then check the agent Logs for [p2p] entries and the P2P Metrics card. The message Sem telemetria P2P nesta janela means that no agent reported metrics in the window; it does not confirm that P2P is working. Check the P2P settings and mDNSEnabled policy and verify that agents are sending telemetry.',
+            ],
           },
         ],
       },
@@ -1605,6 +1714,142 @@ curl -sS https://rmm.company.com/api/v1/clients \\
         tone: 'info',
         title: 'Server background jobs',
         text: 'Besides the metrics and triage cycles, the server has periodic jobs controlled by configuration (BackgroundJobs). They ship disabled by default and the interval is chosen in days (1, 5, 10, 15 or 30) — when a job is disabled it is not even registered in the scheduler.',
+      },
+    ],
+  },
+  {
+    id: 'iam',
+    part: 'operation',
+    navLabel: '2.19. Identity, authentication and permissions (IAM)',
+    badge: 'Part 2 · Chapter 19 · IAM',
+    title: 'Identity and access management: authentication, roles, groups and scope',
+    lead: 'Authentication establishes who is using the Console; authorization limits what each identity can do and where. This chapter covers the authentication controls, the RBAC model and a least-privilege setup for a site technician.',
+    blocks: [
+      {
+        type: 'paragraphs',
+        items: [
+          'DiscoveryRMM uses role-based access control (RBAC). A user authenticates with login and password, completes MFA when required and receives a signed session JWT; each request is then authorized against the permissions granted to that user through groups, roles and scopes.',
+          'Passwords are stored as Argon2id hashes with a per-user salt. The access token is a signed JWT valid for 30 minutes by default; the refresh token (7 days by default) is tied to a server-side user session and can be revoked. Authentication, MFA, password mutation and identity administration endpoints are rate limited per IP with a fixed window and return HTTP 429 when exceeded: 20 requests/min for authentication, MFA and password changes; 60/min for users, roles and groups; 240/min for the general bucket (Security:RateLimiting).',
+          'MFA is required by default for users. TOTP and FIDO2/WebAuthn keys are supported; on first access, administrative accounts must complete the password change, the profile update and MFA enrolment. A role can also require a specific factor — None, Totp or Fido2: the seed migration sets the Admin role to Fido2, Operator to Totp and Support to None. Administrative accounts therefore require MFA (FIDO2 for the seeded Admin role).',
+          'API tokens are machine credentials bound to an owning user. They inherit that user\'s permissions, use the X-Api-Key and X-Api-Secret headers and can be revoked without changing the user password.',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'IAM concepts: users, groups, roles, permissions and scope',
+        headers: ['Concept', 'Definition', 'Example'],
+        rows: [
+          ['User', 'Login identity with e-mail, display name, active state, MFA required/configured flags and first-access flags. Deactivation is a soft delete (IsActive=false); the record and history remain.', 'jdoe — enabled after MFA enrolment'],
+          ['Group', 'Collection of users without permissions of its own. The group receives one or more role assignments at a scope, and its members inherit the combined permissions. Role assignments are stored on groups, so group membership is how access is granted.', 'Site technicians — Campinas'],
+          ['Role', 'Named permission set. System roles are immutable; custom roles can be created and edited. A role also carries an MFA requirement: None, Totp or Fido2.', 'Site Technician — Read'],
+          ['Permission', 'ResourceType × ActionType pair: the resource (Agents, Tickets, Clients, Sites, Users, Reports, Automation, ...) and the action (View, Create, Edit, Delete, Execute). The permission code is ResourceType.ActionType and the role screen groups the catalogue by resource.', 'Agents.View · Clients.View · Sites.View · Tickets.View'],
+          ['Scope', 'Boundary of a role assignment. UserGroupRole.ScopeLevel accepts Global (all clients and sites), Client (all sites of one client) or Site (one site). Agent is a resource and policy scope (sensors, custom fields, automation tasks) but not a UserGroupRole.ScopeLevel value; a role assignment is bounded at Site while the resource may target a single Agent. No assignment means no access.', 'Global / Client / Site for role grants; Agent for resource scope'],
+          ['API token', 'Machine credential bound to an owning user. It inherits the user\'s permissions, is presented as X-Api-Key (public prefix) plus X-Api-Secret and can be revoked independently from the password.', 'An integration user token calling GET /api/v1/clients'],
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'Authentication, session and access controls',
+        headers: ['Control', 'Behaviour', 'Where to manage'],
+        rows: [
+          ['Password', 'Argon2id hash with a per-user salt. Policy: 12+ characters, uppercase, number and symbol.', '/identity/authentication (own account); /identity/users (administration)'],
+          ['Session JWT', 'Signed access token (30 min default) and refresh token (7 days default) tied to a revocable server-side session.', 'Sign-in; session list and revocation in the user activity modal or /api/v1/users/{id}/sessions'],
+          ['MFA', 'TOTP or FIDO2/WebAuthn. User.MfaRequired is true by default; Role.MfaRequirement can be None, Totp or Fido2 (seed: Admin=Fido2, Operator=Totp, Support=None).', '/identity/authentication; role form at /identity/roles'],
+          ['Rate limiting', 'Fixed window per IP: authentication, MFA and password mutations 20 requests/min; user, role and group administration 60/min; general bucket 240/min. Excess returns HTTP 429.', 'Server configuration: Security:RateLimiting'],
+          ['API token', 'X-Api-Key + X-Api-Secret; inherits the owner permissions and is revocable.', 'API /api/v1/api-tokens (no dedicated screen)'],
+          ['Identity audit', 'User activity with category filters; session history and account security state.', 'Usuários → Atividade; /settings/audit is configuration audit only'],
+        ],
+      },
+      {
+        type: 'steps',
+        title: 'Creating a role and group for a site technician (pilot)',
+        items: [
+          {
+            title: '1. Create the custom role',
+            description: 'Go to /identity/roles and select Nova role. Enter a name (for example Site Technician — Read), a description and the MFA requirement for the role (None, OTP/TOTP or FIDO2). Select Criar role. In the role permissions panel, search the catalogue for Agents.View, Clients.View, Sites.View and Tickets.View, select them and choose Atribuir. Grant no other permission in this pilot.',
+            route: '/identity/roles',
+          },
+          {
+            title: '2. Create the group',
+            description: 'Go to /identity/groups and select Novo grupo. Name it (for example Site technicians — Pilot) and save. Select the group in the list to open the members and roles panel.',
+            route: '/identity/groups',
+          },
+          {
+            title: '3. Assign the role at Site scope',
+            description: 'In Roles vinculadas, choose the role from step 1; set the scope to Site and select the target site; choose Vincular role. Do not use Global for this pilot: the assignment should cover only that site.',
+            route: '/identity/groups',
+          },
+          {
+            title: '4. Add the pilot user to the group',
+            description: 'At /identity/users, create the user (login, display name, e-mail, initial password) and keep Exigir MFA no primeiro acesso enabled. In the group members panel, select the user and choose Adicionar. In this model roles are assigned to groups, so membership is what grants the permissions to the user.',
+            route: '/identity/users · /identity/groups',
+          },
+          {
+            title: '5. Sign in as the pilot and enrol MFA',
+            description: 'In a private window, sign in with the pilot account, change the password, update the profile at /identity/authentication and register a TOTP or FIDO2/WebAuthn key. After the session starts, open /agents, /clients, /sites and /tickets: only those four View permissions should be available, and the lists must show the selected site scope.',
+            route: '/identity/authentication',
+          },
+          {
+            title: '6. Confirm the authorization boundary',
+            description: 'Test with data from another Site or Client: the pilot must not see it. The API enforces the scope, not only the menu. A read-only profile should not expose Edit or Execute actions.',
+            route: '/agents · /clients · /sites · /tickets',
+          },
+          {
+            title: '7. Confirm the identity trail',
+            description: 'Open Usuários → Atividade on the pilot: the Atividade no sistema tab lists actions and has categories such as Identidade and Autenticação; the Sessões e acessos tab lists the sessions. /settings/audit is the configuration audit (Server, Client and Site) and does not show these identity events; use it for configuration changes only.',
+            route: '/identity/users → Atividade · /settings/audit',
+          },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'IAM boundaries',
+        text: 'RBAC defines what an identity may do and where. Ticket visibility and handling also depend on the department team (chapter 2.17) and are enforced by the API guard, not only by list filters. Role assignments through UserGroupRole exist only at Global, Client and Site levels: Agent is a resource and policy scope (sensors, custom fields, automation tasks), not a role-assignment level. The session flags NoProxy=64 (blocks the LAN proxy) and NoRdp=128 (blocks WebRDP) are RemoteSessionRights passed on the session-start request and applied as NATS ACL restrictions; they are not permission catalogue codes, and the role form has no dedicated fields for them.',
+      },
+      {
+        type: 'cards',
+        title: 'Related access-control rules',
+        items: [
+          {
+            title: '2.17. Ticket permission by department',
+            badge: 'RBAC boundary',
+            description: 'See how ticket visibility and handling combine the Client/Site ACL with department team membership, and how the API guard enforces the policy.',
+            meta: 'Open the ticket access chapter →',
+            href: '#/docs/ticket-access',
+          },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'info',
+        title: 'RBAC is not the only rule for a ticket',
+        text: 'Having Tickets.View in the scope does not guarantee that a user can see and handle every ticket: the ticket policy by department combines the Client/Site ACL with the department team (view, handle and close). RBAC defines what the user can do; the department policy defines which tickets they see and handle. See chapter 2.17 at #/docs/ticket-access.',
+      },
+      {
+        type: 'table',
+        caption: 'Least-privilege, review and revocation checklist',
+        headers: ['Practice', 'Action'],
+        rows: [
+          ['Least privilege', 'Create custom roles with only the required ResourceType.ActionType pairs; assign them through groups at the narrowest scope (Site before Client, Client before Global). View does not imply Edit or Execute.'],
+          ['MFA', 'Keep MfaRequired on; set Role.MfaRequirement to Totp or Fido2 when a stronger factor is required; review the registered keys at /identity/authentication.'],
+          ['Periodic review', 'Review /identity/roles, /identity/groups and /identity/users at least quarterly; remove unused permissions, roles, group memberships and inactive users.'],
+          ['Revocation path', 'Remove the group membership or role link; deactivate the user at /identity/users (soft delete, IsActive=false); revoke sessions at Usuários → Atividade → Sessões e acessos or through DELETE /api/v1/users/{id}/sessions; revoke MFA keys and API tokens; use Forçar troca de senha when a password reset is required.'],
+          ['Shared credentials', 'Use named users; API tokens inherit the owner permissions and should belong to a dedicated integration user; never embed a user password in an integration.'],
+          ['Evidence', 'After a change, read Usuários → Atividade (categories Identidade and Autenticação) for the identity trail and /settings/audit for configuration changes.'],
+        ],
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'Session restrictions are a complementary mechanism to RBAC: the RemoteSessionRights bits (for example, ViewOnly=1, NoTerminal=2, NoFiles=4, NoProxy=64, NoRdp=128) are defined in the session request (Rights field) and become ACLs on the viewer NATS credential. They are not a role field in the current Console: to apply them, send them in POST /api/v1/remote-sessions/{agentId}. Opening the session still requires Agents.Execute in the scope.',
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'tip',
+        title: 'Authentication and session',
+        text: 'The user authentication screen (/identity/authentication) contains the profile, password, OTP/TOTP keys and FIDO2/WebAuthn keys. The MFA requirement comes from the role (MfaRequirement) and the user flag; key revocation, deactivation and session termination are performed on the identity screens described in this chapter.',
       },
     ],
   },

@@ -68,8 +68,8 @@ describe('Tier 4 — Real-World Ecosystem Scenarios (Scenarios 13 & 14)', () => 
       const htmlPrivacy = await renderLandingSsr({ storedLang: 'pt-BR', hash: '#/privacidade' });
       const htmlTerms = await renderLandingSsr({ storedLang: 'en-US', hash: '#/terms' });
 
-      assert.ok(htmlPt.includes('Comece Agora'));
-      assert.ok(htmlEn.includes('Get Started'));
+  assert.ok(htmlPt.includes('Instalar a versão dev'));
+  assert.ok(htmlEn.includes('Install the dev build'));
       assert.match(htmlPrivacy, /LGPD/i);
       assert.match(htmlTerms, /MIT/i);
 

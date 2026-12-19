@@ -42,6 +42,7 @@ export type DocSectionId =
   | 'governance-admin'
   | 'ticket-access'
   | 'platform-reliability'
+  | 'iam'
   // Parte 3 · Suporte e Usuário Final
   | 'support-chat'
   | 'enduser-agent'
@@ -80,6 +81,7 @@ export const DOC_SECTION_IDS: readonly DocSectionId[] = [
   'governance-admin',
   'ticket-access',
   'platform-reliability',
+  'iam',
   'support-chat',
   'enduser-agent',
   'module-config',

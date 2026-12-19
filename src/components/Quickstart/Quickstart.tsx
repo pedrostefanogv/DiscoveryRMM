@@ -8,20 +8,15 @@ type CopyState = 'idle' | 'copied' | 'error';
 const CHANNEL_COMMANDS: Record<string, (base: string) => string> = {
   'DISCOVERY_RELEASE_CHANNEL=dev': (base) => `DISCOVERY_RELEASE_CHANNEL=dev ${base}`,
   '--branch dev': (base) => `${base} -- --branch dev`,
-  'DISCOVERY_RELEASE_CHANNEL=beta': (base) => `DISCOVERY_RELEASE_CHANNEL=beta ${base}`,
-  'DISCOVERY_RELEASE_CHANNEL=lts': (base) => `DISCOVERY_RELEASE_CHANNEL=lts ${base}`,
   'install_discovery_server.sh --mode update': () => './scripts/linux/install_discovery_server.sh --mode update',
 };
 
 function Quickstart() {
   const { text } = useI18n();
   const [copyState, setCopyState] = useState<CopyState>('idle');
-  const [selectedChannel, setSelectedChannel] = useState<string | null>('DISCOVERY_RELEASE_CHANNEL=dev');
+  const [selectedChannel, setSelectedChannel] = useState<string>('DISCOVERY_RELEASE_CHANNEL=dev');
 
-  const activeCommand =
-    selectedChannel && CHANNEL_COMMANDS[selectedChannel]
-      ? CHANNEL_COMMANDS[selectedChannel](text.quickstart.command)
-      : text.quickstart.command;
+  const activeCommand = CHANNEL_COMMANDS[selectedChannel](text.quickstart.command);
 
   useEffect(() => {
     if (copyState === 'idle') {
@@ -156,7 +151,7 @@ function Quickstart() {
                     type="button"
                     className={`quickstart__chip-btn${isActive ? ' quickstart__chip-btn--active' : ''}`}
                     aria-pressed={isActive}
-                    onClick={() => setSelectedChannel(isActive ? null : channel)}
+                    onClick={() => setSelectedChannel(channel)}
                   >
                     <code>{channel}</code>
                   </button>
@@ -222,7 +217,12 @@ function Quickstart() {
           <div className="quickstart__prereqs-grid">
             {text.quickstart.prerequisites.map((pr) => (
               <div key={pr.name} className="quickstart__prereq">
-                <span className="quickstart__prereq-icon" aria-hidden="true">{pr.icon}</span>
+                <span className="quickstart__prereq-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m8.5 12 2.4 2.4 4.6-4.8" />
+                  </svg>
+                </span>
                 <span className="quickstart__prereq-name">{pr.name}</span>
                 {'extra' in pr ? <span className="quickstart__prereq-extra">{pr.extra}</span> : null}
               </div>

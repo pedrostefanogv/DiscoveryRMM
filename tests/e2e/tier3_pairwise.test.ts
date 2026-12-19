@@ -47,13 +47,13 @@ describe('Tier 3 — Pairwise Combinatorial Tests (F24 + F25)', () => {
       assert.equal(/\bSignalR\b/i.test(html), false, `${row.lang}: SignalR claim forbidden`);
       assert.equal(/\bH\.?264\b/i.test(html), false, `${row.lang}: H.264 claim forbidden`);
       assert.equal(
-        html.includes('/blob/release/CONFIGURATION.md'),
+        html.includes('CONFIGURATION.md'),
         false,
-        `${row.lang}: broken /blob/release/CONFIGURATION.md link forbidden`,
+        `${row.lang}: obsolete CONFIGURATION.md link forbidden`,
       );
       assert.ok(
-        html.includes('/blob/release/docs/CONFIGURATION.md'),
-        `${row.lang}: must link to /blob/release/docs/CONFIGURATION.md`,
+        html.includes('/DiscoveryRMM_API/tree/release/docs'),
+        `${row.lang}: must link to the API documentation directory`,
       );
 
       const navAttrs = extractHtmlAttributes(html, 'nav')[0];

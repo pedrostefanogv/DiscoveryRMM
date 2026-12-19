@@ -32,22 +32,22 @@ describe('F24 Tier 2 — Landing Page Boundary Value Analysis Tests', () => {
 
   it('F24-T2-01: I18nProvider language selection & error fallback boundaries', async () => {
     const enByStored = await renderLandingSsr({ storedLang: 'en-US' });
-    assert.ok(enByStored.includes('Get Started'), 'storedLang=en-US must select English');
+    assert.ok(enByStored.includes('Install the dev build'), 'storedLang=en-US must select English');
 
     const enByNav = await renderLandingSsr({ storedLang: null, navigatorLanguages: ['en-GB'] });
-    assert.ok(enByNav.includes('Get Started'), 'navigator en-GB must resolve to English');
+    assert.ok(enByNav.includes('Install the dev build'), 'navigator en-GB must resolve to English');
 
     const ptByInvalidStored = await renderLandingSsr({
       storedLang: 'fr-FR',
       navigatorLanguages: ['fr-FR'],
     });
-    assert.ok(ptByInvalidStored.includes('Comece Agora'), 'Unsupported language fr-FR must fall back to pt-BR');
+    assert.ok(ptByInvalidStored.includes('Instalar a versão dev'), 'Unsupported language fr-FR must fall back to pt-BR');
 
     const ptByThrow = await renderLandingSsr({
       throwStorage: true,
       navigatorLanguages: ['es-ES'],
     });
-    assert.ok(ptByThrow.includes('Comece Agora'), 'Throwing localStorage must gracefully fall back to pt-BR');
+    assert.ok(ptByThrow.includes('Instalar a versão dev'), 'Throwing localStorage must gracefully fall back to pt-BR');
   });
 
   it('F24-T2-02: WCAG AA strict 4.50:1 boundary across dark surfaces incl. #0d1117 terminal', () => {

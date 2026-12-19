@@ -281,7 +281,7 @@ function Navbar() {
               </a>
             </li>
             <li>
-              <a href="#cta" className="navbar__cta-btn" onClick={closeMenus}>
+              <a href="#quickstart" className="navbar__cta-btn" onClick={closeMenus}>
                 {text.navbar.cta}
               </a>
             </li>

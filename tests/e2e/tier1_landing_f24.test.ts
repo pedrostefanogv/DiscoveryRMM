@@ -101,8 +101,8 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       assert.equal(html.includes('[object Object]'), false, `${label}: contains "[object Object]"`);
     }
 
-    assert.ok(htmlPt.includes('Comece Agora'), 'pt-BR should render "Comece Agora"');
-    assert.ok(htmlEn.includes('Get Started'), 'en-US should render "Get Started"');
+    assert.ok(htmlPt.includes('Instalar a versão dev'), 'pt-BR should render the dev install CTA');
+    assert.ok(htmlEn.includes('Install the dev build'), 'en-US should render the dev install CTA');
   });
 
   it('F24-T1-02: Navbar navbar--scrolled & mobile menu inert/a11y/focus', async () => {
@@ -157,19 +157,20 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
         (u) =>
           u.protocol === 'https:' &&
           u.hostname === 'github.com' &&
-          u.pathname === '/pedrostefanogv/DiscoveryRMM_API/blob/release/CONFIGURATION.md',
+          u.pathname === '/pedrostefanogv/DiscoveryRMM_API/blob/release/CONFIGURATION.md' ||
+          u.pathname === '/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
       ),
       false,
-      'Found broken 404 link /blob/release/CONFIGURATION.md (must be /blob/release/docs/CONFIGURATION.md)',
+      'Found obsolete CONFIGURATION.md link that no longer exists in the API release branch',
     );
     assert.ok(
       extractedUrls.some(
         (u) =>
           u.protocol === 'https:' &&
           u.hostname === 'github.com' &&
-          u.pathname === '/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
+          u.pathname === '/pedrostefanogv/DiscoveryRMM_API/tree/release/docs',
       ),
-      'Expected documentation link to target /blob/release/docs/CONFIGURATION.md',
+      'Expected documentation link to target /tree/release/docs in the API repository',
     );
     assert.ok(
       extractedUrls.some(
@@ -184,8 +185,8 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
     if (fileExists(API_ROOT)) {
       const releaseTree = gitLsTree(API_ROOT, 'origin/release');
       assert.ok(
-        releaseTree.includes('docs/CONFIGURATION.md'),
-        'Offline git check: DiscoveryRMM_API origin/release must contain docs/CONFIGURATION.md',
+        releaseTree.some((entry) => entry.startsWith('docs/') && entry.endsWith('.md')),
+        'Offline git check: DiscoveryRMM_API origin/release must contain documentation under docs/',
       );
       assert.ok(
         fileExists(path.join(API_ROOT, 'scripts', 'linux', 'bootstrap_install_discovery.sh')),
@@ -247,13 +248,11 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
   it('F24-T1-06: SEO metadata (og:image 1200x630, robots.txt, sitemap.xml, JSON-LD), LICENSE & /DiscoveryRMM/ assets', () => {
     const html = built.builtHtml;
     assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/pedrostefanogv\.github\.io\/DiscoveryRMM\/"/);
-    for (const hreflang of ['pt-BR', 'en-US', 'x-default']) {
-      assert.match(
-        html,
-        new RegExp(`<link[^>]+rel="alternate"[^>]+hreflang="${hreflang}"[^>]+href="https:\\/\\/pedrostefanogv\\.github\\.io\\/DiscoveryRMM\\/"`),
-        `Built index.html must include <link rel="alternate" hreflang="${hreflang}" ...> pointing to canonical URL`,
-      );
-    }
+    assert.equal(
+      /<link[^>]+rel="alternate"[^>]+hreflang=/.test(html),
+      false,
+      'Home must not emit duplicate hreflang alternates to the same URL; localized docs pages provide per-language URLs',
+    );
 
     const ogImgMatch = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
     assert.ok(ogImgMatch, 'Built index.html must contain og:image meta tag');
@@ -545,5 +544,45 @@ describe('F24 Tier 1 — Landing Page Category-Partition Tests', () => {
       /The only audience measurement on this site is the analytics tool/,
       'Privacy policy must not claim Clarity is the sole measurement tool now that GTM is installed',
     );
+  });
+
+  it('F24-T1-14: documentation screenshots exist in both themes and follow the active theme', () => {
+    const partsDir = path.join(LANDING_ROOT, 'src', 'data', 'docs', 'parts');
+    const imageFiles = new Set<string>();
+    for (const file of walkFiles(partsDir, ['.ts'])) {
+      const source = readText(file);
+      for (const match of source.matchAll(/type:\s*'image',\s*\n\s*file:\s*'([^']+)'/g)) {
+        imageFiles.add(match[1]);
+      }
+    }
+
+    assert.ok(imageFiles.size >= 8, `Expected at least 8 referenced docs images, found ${imageFiles.size}`);
+    for (const imageFile of imageFiles) {
+      for (const theme of ['light', 'dark'] as const) {
+        assert.ok(
+          fileExists(path.join(LANDING_ROOT, 'public', 'screenshots', theme, imageFile)),
+          `Missing ${theme} screenshot for docs image: ${imageFile}`,
+        );
+      }
+    }
+
+    const docsPage = readText(path.join(LANDING_ROOT, 'src', 'components', 'DocsPage', 'DocsPage.tsx'));
+    assert.match(
+      docsPage,
+      /getThemeScreenshotUrl\(block\.file,\s*resolvedTheme\)/,
+      'DocsPage must resolve documentation images with the active theme',
+    );
+
+    const prerender = readText(path.join(LANDING_ROOT, 'scripts', 'prerender-docs.mjs'));
+    assert.match(prerender, /screenshots\/dark\//, 'Prerender must emit the dark image source');
+    assert.match(prerender, /screenshots\/light\//, 'Prerender must emit the light image source');
+
+    for (const staleRootImage of ['console-login.png', 'console-modules.png']) {
+      assert.equal(
+        fileExists(path.join(LANDING_ROOT, 'public', 'screenshots', staleRootImage)),
+        false,
+        `Stale unthemed root screenshot must be removed: ${staleRootImage}`,
+      );
+    }
   });
 });

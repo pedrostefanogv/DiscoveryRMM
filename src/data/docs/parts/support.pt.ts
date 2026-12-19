@@ -11,7 +11,7 @@ export const supportPtSections: DocSection[] = [
     navLabel: '3.1. Chat de suporte e atendimento',
     badge: 'Parte 3 · Capítulo 1 · Atendimento em tempo real',
     title: 'Chat de suporte: falar com o usuário e com o técnico em tempo real',
-    lead: 'Há dois chats diferentes: o chat da MÁQUINA (sem chamado, para suporte rápido) e o chat do CHAMADO (vinculado ao atendimento). Os dois usam consentimento e ficam registrados.',
+    lead: 'Há dois tipos de chat: o chat da máquina (sem chamado, para suporte rápido) e o chat do chamado (vinculado ao atendimento). Os dois usam consentimento e ficam registrados.',
     blocks: [
       {
         type: 'table',
@@ -33,7 +33,7 @@ export const supportPtSections: DocSection[] = [
           },
           {
             title: '2. O colaborador aceita ou recusa',
-            description: 'O convite tem aceite explícito. Se for recusado, o técnico é informado com o motivo e o convite não insiste em loop.',
+            description: 'O convite tem aceite explícito. Se for recusado, o técnico é informado com o motivo e o convite não é reenviado em loop.',
           },
           {
             title: '3. A conversa acontece',
@@ -71,7 +71,7 @@ export const supportPtSections: DocSection[] = [
         type: 'callout',
         tone: 'info',
         title: 'Transparência por padrão',
-        text: 'O usuário sempre sabe quando está sendo atendido: notificação de convite, aceite explícito e aviso durante o atendimento. O mesmo princípio vale para o acesso remoto, com banner fixo na tela.',
+        text: 'O usuário é informado quando está sendo atendido: notificação de convite, aceite explícito e aviso durante o atendimento. O mesmo princípio vale para o acesso remoto, com banner fixo na tela.',
       },
     ],
   },
@@ -87,7 +87,7 @@ export const supportPtSections: DocSection[] = [
         type: 'paragraphs',
         items: [
           'O Discovery Agent é o ícone que fica perto do relógio do Windows. Ele é o canal direto entre você e a equipe de TI: tirar dúvidas, abrir chamados, instalar softwares liberados e acompanhar um atendimento.',
-          'Você continua dono do seu computador: nada é instalado sem política aprovada pela empresa, e qualquer acesso remoto precisa do seu conhecimento.',
+          'O computador permanece sob seu controle: nada é instalado sem política aprovada pela empresa, e qualquer acesso remoto depende do seu conhecimento.',
         ],
       },
       {
@@ -215,8 +215,8 @@ export const supportPtSections: DocSection[] = [
           {
             summary: '1. IAM, autenticação e MFA (FIDO2 / TOTP)',
             paragraphs: [
-              'Defina papéis, permissões granulares por ResourceType/ActionType e escopo (Global, Cliente, Site ou Agente).',
-              'A política de senha padrão exige 12+ caracteres, maiúscula, número e símbolo. FIDO2/WebAuthn ou TOTP é obrigatório para contas administrativas.',
+              'Defina papéis, permissões granulares por ResourceType/ActionType e escopo (Global, Cliente ou Site). O escopo Agente existe em campos e políticas, não no RBAC.',
+              'A política de senha padrão exige 12+ caracteres, maiúscula, número e símbolo. O MFA é obrigatório conforme o papel: o Admin exige FIDO2/WebAuthn e o Operator exige OTP/TOTP; a flag do usuário também pode exigir MFA.',
             ],
             route: '/identity/authentication · /identity/roles · /identity/users',
           },
@@ -265,7 +265,7 @@ export const supportPtSections: DocSection[] = [
             paragraphs: [
               'Cadastre canais de e-mail (SMTP), webhooks e web push; personalize logo e cores no branding.',
               'Defina retenção de logs, séries de sensores e limpeza periódica.',
-              'A política de atualização automática do Agent (canal, janela e rollout) fica em /settings/agent-updates; os parâmetros globais do servidor e do escopo ficam em /settings/server e /settings/scope.',
+              'Em /settings/agent-updates ficam o repositório de releases, a sincronização, o Sync + Build, a promoção de releases e o acompanhamento do rollout. A política de atualização automática do Agent é o campo AgentUpdatePolicyJson da configuração de escopo (Servidor → Cliente → Site), com enabled, channel, checkEveryHours, targetVersion, rolloutPercentage e allowDeferral/maxDeferralHours; o capítulo 1.12 traz o exemplo e o rollout gradual.',
             ],
             route: '/settings/notifications · /settings/branding · /settings/database-maintenance · /settings/agent-updates · /settings/server · /settings/scope',
           },
@@ -357,7 +357,7 @@ export const supportPtSections: DocSection[] = [
           {
             summary: 'Sessão remota não abre ou é negada',
             paragraphs: [
-              'Verifique se o seu papel tem o direito exigido (NoProxy=64 bloqueia proxy LAN; NoRdp=128 bloqueia WebRDP).',
+              'Verifique se o seu papel tem Agents.Execute no escopo. As restrições de sessão não vêm do papel: NoProxy=64 bloqueia o proxy LAN e NoRdp=128 bloqueia o WebRDP, definidas no campo Rights do pedido de sessão na API.',
               'Se a política exige consentimento, o usuário precisa aceitar a solicitação na tela do endpoint.',
             ],
             route: '/identity/roles · /settings/remote-consent',
@@ -429,12 +429,12 @@ export const supportPtSections: DocSection[] = [
         type: 'steps',
         title: 'Guia 1 — Para quem instala (SysAdmin / Infraestrutura)',
         items: [
-          { title: '1. Suba o servidor Linux com o bootstrap', description: 'Execute no canal release e valide PostgreSQL + pgvector, NATS JetStream e Redis.' },
+          { title: '1. Suba o servidor Linux com o bootstrap', description: 'Execute no canal dev (pré-lançamento) e valide PostgreSQL + pgvector, NATS JetStream e Redis.' },
           { title: '2. Configure HTTPS e WSS no proxy reverso', description: 'Exponha API/Console em 443 e garanta o encaminhamento WebSocket para /nats.' },
-          { title: '3. Faça o primeiro acesso e cadastre MFA', description: 'Entre com admin / Mudar@123, defina senha forte e registre FIDO2 ou TOTP.' },
+          { title: '3. Faça o primeiro acesso e cadastre MFA', description: 'Entre com admin / Mudar@123, defina senha forte e registre a chave de MFA exigida pelo papel (FIDO2/WebAuthn para o Admin).' },
           { title: '4. Estruture Clientes e Sites', description: 'Cadastre tenants, unidades, departamentos e confira a configuração efetiva.' },
           { title: '5. Gere Deploy Tokens e implante', description: 'Use o instalador mínimo (/S /MINIMAL /URL /KEY /AP=1) ou o zero-touch via unattend/GPO/Intune.' },
-          { title: '6. Configure backup e recuperação', description: 'Agende pg_dump, defina retenção e teste --recover-admin em homologação.' },
+          { title: '6. Configure backup e recuperação', description: 'Execute o pg_dump manualmente (não há backup automático), defina a retenção e teste --recover-admin em homologação.' },
         ],
       },
       {
@@ -442,9 +442,9 @@ export const supportPtSections: DocSection[] = [
         title: 'Guia 2 — Para quem opera (Técnico / NOC / Service Desk)',
         items: [
           { title: '1. Organize a frota com labels', description: 'Crie regras de label para separar notebooks, servidores, financeiro e máquinas críticas.' },
-          { title: '2. Ative sensores com bom senso', description: 'Comece por disco, CPU, memória, uptime e os serviços essenciais; ajuste limiares antes de ligar alertas.' },
-          { title: '3. Ligue o Auto-Ticket em dry-run', description: 'Simule as regras, valide deduplicação e só então ative — começando por um cliente piloto.' },
-          { title: '4. Padronize software e patches', description: 'Publique na App Store só o que foi aprovado e defina política de patch por severidade e janela.' },
+          { title: '2. Ative sensores de forma gradual', description: 'Comece por disco, CPU, memória, uptime e os serviços essenciais; ajuste limiares antes de ligar alertas.' },
+          { title: '3. Habilite o Auto-Ticket em dry-run', description: 'Simule as regras, valide deduplicação e só então ative — começando por um cliente piloto.' },
+          { title: '4. Padronize software e patches', description: 'Publique na App Store apenas o que foi aprovado e defina política de patch por severidade e janela.' },
           { title: '5. Atenda com contexto', description: 'Use Service Board, macros, chat ao vivo, terminal remoto e scripts da biblioteca sem sair do chamado.' },
           { title: '6. Publique resultados', description: 'Agende relatórios de saúde, conformidade de patches, inventário e SLA para o cliente.' },
         ],
@@ -473,7 +473,7 @@ export const supportPtSections: DocSection[] = [
           {
             summary: 'Funciona sem o servidor?',
             paragraphs: [
-              'Não. O servidor é o cérebro: ele decide limiares, políticas, chamados e relatórios. O agent continua coletando localmente e sincroniza quando a conexão volta.',
+              'Não. O servidor central decide limiares, políticas, chamados e relatórios. O Agent continua coletando localmente e sincroniza quando a conexão volta.',
             ],
           },
           {
@@ -497,7 +497,7 @@ export const supportPtSections: DocSection[] = [
           {
             summary: 'Como funciona o zero-touch?',
             paragraphs: [
-              'O instalador roda como SYSTEM ao final do setup do Windows (System scripts/SetupComplete.cmd), sem logon, e o endpoint já nasce registrado no Cliente/Site do Deploy Token.',
+              'O instalador roda como SYSTEM ao final do setup do Windows (System scripts/SetupComplete.cmd), sem logon, e o endpoint já fica registrado no Cliente/Site do Deploy Token.',
             ],
           },
           {
@@ -539,7 +539,7 @@ export const supportPtSections: DocSection[] = [
       {
         type: 'callout',
         tone: 'tip',
-        title: 'Volte ao começo quando precisar',
+        title: 'Por onde continuar',
         text: 'Se você está implantando do zero, siga a Parte 1 na ordem. Se já tem o parque rodando, use a Parte 2 como referência de operação e a Parte 3 para configurar, atender e resolver problemas.',
       },
     ],

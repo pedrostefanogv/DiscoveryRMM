@@ -25,10 +25,6 @@
   gap: 8px;
 }
 
-.stats__icon {
-  font-size: 2rem;
-  margin-bottom: 4px;
-}
 
 .stats__value {
   font-size: 2.2rem;

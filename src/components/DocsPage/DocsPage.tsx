@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import './DocsPage.css';
 import { useI18n } from '../../i18n';
 import type { DocSectionId } from '../../hooks/useHashRoute';
+import { useTheme } from '../../hooks/useTheme';
+import { getThemeScreenshotUrl } from '../../utils/screenshots';
 import { getDocsContent, type DocBlock, type DocSection } from '../../data/docs';
 
 type DocsPageProps = {
@@ -10,8 +12,6 @@ type DocsPageProps = {
 
 type CopyState = 'idle' | 'copied' | 'error';
 
-/** Mesma convenção do Showcase: arquivos em public/screenshots/. */
-const DOCS_SCREENSHOTS_BASE = `${import.meta.env.BASE_URL}screenshots/`;
 
 function sectionMatchesQuery(section: DocSection, query: string): boolean {
   if (
@@ -215,6 +215,7 @@ function DocsResponsiveTable({
 
 function DocsPage({ section }: DocsPageProps) {
   const { language } = useI18n();
+  const { resolvedTheme } = useTheme();
   const content = getDocsContent(language);
   const [query, setQuery] = useState('');
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -272,7 +273,7 @@ function DocsPage({ section }: DocsPageProps) {
           <figure key={idx} className="docs__figure">
             <img
               className="docs__figure-img"
-              src={`${DOCS_SCREENSHOTS_BASE}${block.file}`}
+              src={getThemeScreenshotUrl(block.file, resolvedTheme)}
               alt={block.alt}
               width={1280}
               height={800}

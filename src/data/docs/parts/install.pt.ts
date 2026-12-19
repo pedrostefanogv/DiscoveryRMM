@@ -12,18 +12,18 @@ export const installPtSections: DocSection[] = [
     navLabel: '1.1. Visão geral & arquitetura',
     badge: 'Parte 1 · Capítulo 1 · Arquitetura',
     title: 'Como o DiscoveryRMM funciona de ponta a ponta',
-    lead: 'Entenda os quatro componentes do ecossistema, o transporte em tempo real e qual das três partes desta documentação seguir conforme o seu papel.',
+    lead: 'Os quatro componentes do ecossistema, o transporte em tempo real e a organização desta documentação por papel.',
     blocks: [
       {
         type: 'paragraphs',
         items: [
           'O DiscoveryRMM é composto por quatro camadas desacopladas: o Servidor Central (.NET 10 / ASP.NET Core), o Console Web (React 19 + TypeScript + Vite PWA), o Discovery Agent para Windows (Go + Wails v3) e a Infraestrutura de dados e mensageria (PostgreSQL 15+ com pgvector, NATS 2.x com JetStream, Redis e object storage local/MinIO/S3).',
-          'Esta documentação foi organizada em três partes para você ler só o que precisa: Instalação (quem sobe o servidor e cadastra a estrutura), Operação (quem opera o parque no dia a dia) e Suporte & Usuário Final (quem atende chamados e quem usa o Agent na estação de trabalho).',
+          'A documentação está organizada em três partes: Instalação (implantação do servidor e cadastro da estrutura), Operação (operação do parque) e Suporte & Usuário Final (atendimento e uso do Agent na estação de trabalho).',
         ],
       },
       {
         type: 'cards',
-        title: 'Escolha seu ponto de partida',
+        title: 'Ponto de partida por perfil',
         items: [
           {
             title: 'Parte 1 — Instalação & Implantação',
@@ -52,7 +52,7 @@ export const installPtSections: DocSection[] = [
         type: 'code',
         title: 'Topologia de comunicação e subjects canônicos',
         language: 'text',
-        snippet: `Discovery Agent (Windows) ──► POST /api/v1/agent-install/register (Deploy Token)
+        snippet: `Discovery Agent (Windows) ──► POST /api/v1/agent-register (Deploy Token)
                            ◄── { agentId, token: "mdz_...", clientId, siteId }
                            ──► GET  /api/v1/agent-auth/me/configuration
                            ◄── { natsServerHost, natsUseWssExternal, policies }
@@ -82,9 +82,28 @@ Streams JetStream por tenant:
       },
       {
         type: 'callout',
-        tone: 'tip',
-        title: 'A hierarquia é a espinha dorsal da plataforma',
-        text: 'Quase tudo herda de Global → Cliente → Site → Agente: permissões, políticas de patch, sensores, automações, catálogo da App Store, janelas de manutenção e regras de SLA. Se você estruturar bem Clientes e Sites na Parte 1, toda a Parte 2 fica simples.',
+        tone: 'info',
+        title: 'Herança de escopo',
+        text: 'Quase toda configuração herda de Global → Cliente → Site → Agente: permissões, políticas de patch, sensores, automações, catálogo da App Store, janelas de manutenção e regras de SLA. Uma estrutura de Clientes e Sites bem definida na Parte 1 simplifica a operação descrita na Parte 2.',
+      },
+      {
+        type: 'table',
+        caption: 'Cobertura funcional: onde cada recurso é explicado',
+        headers: ['Área da landing', 'Capítulos', 'Exemplo de uso e limite'],
+        rows: [
+          ['Autenticação e IAM', '2.19 Identidade, autenticação e permissões (IAM) · 1.5 Console Web, HTTPS e primeiro acesso', 'Senha com Argon2id, JWT de sessão e MFA TOTP/FIDO2; o papel de sistema Admin exige FIDO2. A concessão de papel é sempre por grupo, nos escopos Global, Cliente ou Site — não há escopo Agente no RBAC.'],
+          ['Inventário', '2.2 Operação da frota · 1.12 Como o Agent funciona', 'Coleta de hardware, software, rede e recursos de Windows Server; a recoleta sob demanda usa "Recoletar inventário". Limites: 200 portas em escuta e 5.000 conexões por agente.'],
+          ['Suporte com IA', '2.13 Conhecimento, IA e MCP · 3.1 Chat de suporte e atendimento · 2.12 Chamados e Service Board', 'Chat IA no endpoint e no contexto do chamado, com base de conhecimento e ferramentas MCP autorizadas. Limite: orçamento de tokens por requisição e cota diária por cliente.'],
+          ['Chamados e SLA', '2.12 Chamados e Service Board · 2.17 Permissão de chamados por departamento', 'SLA em horas úteis com calendário, prioridade padrão e aviso percentual; CSAT de 1 a 5 após o encerramento. Limite: Tickets.View não basta para tratar chamado fora do time do departamento.'],
+          ['Abertura automática de chamados', '2.12 Chamados e Service Board · 2.9 Sensores e limiares · 2.10 Sensores por script', 'Um sensor em Failing abre chamado após o número configurado de coletas e fecha quando normaliza. Limite: exige um Workflow State com IsFinal = true e respeita deduplicação e cooldown das regras.'],
+          ['Acesso remoto', '2.4 Acesso remoto · 1.12 Como o Agent funciona', 'Tela (DXGI com fallback GDI), terminal (ConPTY), arquivos, registro e WebRDP. Limite: 5 sessões simultâneas por tipo por padrão; NoProxy=64 e NoRdp=128 restringem a sessão.'],
+          ['Automação de scripts e apps', '2.5 Biblioteca de scripts · 2.6 Tarefas de automação · 2.7 Software e App Store · 2.8 Patches e Windows Update', 'Scripts versionados, tarefas por escopo e tag e Windows Update via WUA. Limite: a tarefa coletora só grava o campo com exit 0; a saída registrada é limitada a 4.000 caracteres.'],
+          ['P2P', '2.18 Confiabilidade e internos · 2.6 Tarefas de automação · 2.2 Operação da frota', 'libp2p na LAN com mDNS/UDP 5353, TCP 41080–41120 e TCP/UDP 41121; pré-carga pelo comando p2ppreload. Sem peer, o agent usa a API central e depois o winget.'],
+          ['Loja, Zero-Touch e atualizações', '2.7 Software e App Store · 1.11 Zero-Touch e pós-formatação · 1.12 Como o Agent funciona', 'App Store self-service com instalação pelo serviço SYSTEM; zero-touch por unattend/GPO/Intune; auto-update pela política AgentUpdatePolicyJson. Limite: rollout por percentual calculado sobre o agentId.'],
+          ['Relatórios e auditoria', '2.11 Alertas, notificações e relatórios · 2.16 Governança e administração', 'Relatórios por dataset (agentHardware, softwareInventory, agentSensors) e trilha de auditoria com hash encadeado. Limite: retenção de amostras de 7 dias, eventos de 90 dias e rollups de 400 dias.'],
+          ['Base de conhecimento e MCP', '2.13 Conhecimento, IA e MCP · 3.2 Guia do usuário final (Agent)', 'Artigos públicos e internos, busca semântica com pgvector e ferramentas MCP de sensores e conhecimento. Limite: a IA só acessa as ferramentas habilitadas em /settings/mcp-tools.'],
+          ['Multi-cliente e IAM', '1.6 Cadastro de clientes · 1.7 Sites, departamentos e hierarquia · 2.19 IAM · 2.17 Permissão de chamados por departamento', 'Isolamento por Cliente/Site em todo o recurso e RBAC com escopo; a visibilidade de chamados cruza a ACL de Cliente/Site e o time do departamento. Limite: o escopo de papel não desce ao nível Agente.'],
+        ],
       },
     ],
   },
@@ -135,11 +154,19 @@ Streams JetStream por tenant:
         caption: 'Requisitos do Endpoint Windows (Discovery Agent)',
         headers: ['Item', 'Especificação', 'Detalhes'],
         rows: [
-          ['Sistema Operacional', 'Windows 10 ou Windows 11, 64 bits (x64)', 'Instalação via NSIS (.exe) ou Zero-Touch (unattend/GPO/Intune)'],
+          ['Sistema Operacional', 'Windows 10 ou Windows 11, 64 bits (x64); Windows Server 2016 ou superior', 'Instalação via NSIS (.exe) ou Zero-Touch (unattend/GPO/Intune); Windows 7, 8 e 8.1 não são suportados'],
           ['Runtime UI', 'Microsoft Edge WebView2 Runtime', 'Incluído no fluxo do instalador; usado apenas por discovery-agent.exe'],
           ['Identidade de Hardware', 'TPM 2.0 + SMBIOS UUID (recomendado)', 'Impressão digital do endpoint e recuperação pós-formatação'],
           ['Privilégios', 'Instalador exige Administrador; serviço roda como SYSTEM', 'A UI Companion roda na sessão interativa do usuário'],
           ['Firewall Windows', 'Regras automáticas para perfis domain/private', 'Necessário apenas se o compartilhamento P2P (mDNS/UDP) estiver ativo na LAN'],
+          ['Compilação do Agent (somente build)', 'Go 1.27.0 (go.mod) + Wails CLI v3 (wails3) + NSIS no PATH', 'Requisito apenas para compilar o Agent a partir do código-fonte; a instalação usa o binário pronto'],
+        ],
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'O Agent suporta Windows 10 e Windows 11 x64 e Windows Server 2016 ou superior. Windows 7, 8 e 8.1 não são suportados: o instalador aborta a instalação de propósito (código de saída 64), porque o toolchain Go e o WebView2 exigem Windows 10/Server 2016+. No Windows 10, os pisos internos são WebView2 1803+, curl.exe 1803+, SetProcessDpiAwarenessContext 1703+ e CreatePseudoConsole 1809+ (com fallback/checagem).',
+          'Em servidores Windows, o Agent coleta ainda o inventário específico de Windows Server (roles e features, Hyper-V, RAID/BMC, Storage Spaces, sessões RDS e cluster de failover) quando o recurso está instalado no host. O capítulo 2.2 detalha a coleta e os limites.',
         ],
       },
       {
@@ -161,8 +188,8 @@ Streams JetStream por tenant:
     part: 'install',
     navLabel: '1.3. Instalação do servidor',
     badge: 'Parte 1 · Capítulo 3 · Setup do servidor',
-    title: 'Como instalar o servidor (bootstrap Linux)',
-    lead: 'Passo a passo completo para subir o DiscoveryRMM em um host Linux via script de bootstrap, seguindo o wizard interativo (branch dev para testes pré-lançamento).',
+    title: 'Instalação do servidor (bootstrap Linux)',
+    lead: 'Passo a passo para instalar o DiscoveryRMM em um host Linux com o script de bootstrap e o wizard interativo (branch dev para testes pré-lançamento).',
     blocks: [
       {
         type: 'callout',
@@ -198,7 +225,7 @@ Streams JetStream por tenant:
         type: 'callout',
         tone: 'info',
         title: 'Primeiro login obrigatório',
-        text: 'Após a conclusão do wizard, acesse o Console com login "admin" e senha padrão "Mudar@123". No primeiro acesso o sistema exige troca de senha (12+ caracteres, maiúscula, número e símbolo), atualização de perfil e cadastro de MFA (FIDO2/WebAuthn ou TOTP).',
+        text: 'Após a conclusão do wizard, acesse o Console com login "admin" e senha padrão "Mudar@123". No primeiro acesso o sistema exige troca de senha (12+ caracteres, maiúscula, número e símbolo), atualização de perfil e cadastro de MFA no método exigido pelo papel (o papel Admin exige FIDO2/WebAuthn; o Operator exige TOTP).',
       },
       {
         type: 'accordion',
@@ -235,7 +262,7 @@ Streams JetStream por tenant:
     navLabel: '1.4. Atualização, backup e recuperação',
     badge: 'Parte 1 · Capítulo 4 · Manutenção',
     title: 'Atualizar, fazer backup e recuperar o servidor',
-    lead: 'O servidor central nunca se atualiza sozinho: quem manda no ciclo é você, pelo mesmo script da instalação. Este capítulo cobre como atualizar a aplicação inteira ou só uma parte dela, o backup manual que continua sendo sua responsabilidade, a recuperação de acesso administrativo e a rotina periódica que realmente faz sentido.',
+    lead: 'O servidor central não se atualiza sozinho: a atualização é executada manualmente pelo mesmo script da instalação. Este capítulo cobre a atualização da aplicação inteira ou de partes dela, o backup manual, a recuperação de acesso administrativo e a rotina periódica de manutenção.',
     blocks: [
       {
         type: 'callout',
@@ -246,18 +273,18 @@ Streams JetStream por tenant:
       {
         type: 'paragraphs',
         items: [
-          'A atualização do servidor é feita pelo MESMO script usado na instalação — o bootstrap. Não existe caminho paralelo: reexecute o script com --mode update e ele atualiza o código, republica os artefatos, reaplica as escolhas de TLS, regenera o nginx e aplica as migrations.',
-          'Por padrão o update atualiza a APLICAÇÃO INTEIRA de uma vez: a API (.NET), o portal web (Console) e o lado dos agentes Windows. É o que você quer num servidor em dia, com as três partes na mesma versão.',
-          'Se você não precisa mexer em tudo, não há problema: o wizard pergunta o ESCOPO logo no início do modo update e permite atualizar em PARTES SEPARADAS — só a API, só o portal web ou só os agentes. O script executa apenas o trecho escolhido.',
-          'O caminho recomendado para o conjunto é o próprio script de update na opção padrão (tudo). As partes separadas servem para quando só uma delas mudou — e voltam a se alinhar no próximo update completo.',
+          'A atualização do servidor é feita pelo mesmo script usado na instalação, o bootstrap. Reexecute o script com --mode update: ele atualiza o código, republica os artefatos, reaplica as escolhas de TLS, regenera o nginx e aplica as migrations.',
+          'Por padrão, o update atualiza a aplicação inteira de uma vez: a API (.NET), o portal web (Console) e o lado dos agentes Windows, mantendo as três partes na mesma versão.',
+          'O wizard pergunta o escopo no início do modo update e permite atualizar em partes separadas: somente a API, somente o portal web ou somente os agentes. O script executa apenas o trecho escolhido.',
+          'O caminho recomendado é o próprio script de update na opção padrão (tudo). O uso de partes separadas é indicado quando apenas uma delas mudou; elas voltam a se alinhar no próximo update completo.',
         ],
       },
       {
         type: 'code',
         title: 'Atualizar pelo mesmo script da instalação (--mode update)',
         language: 'bash',
-        snippet: `# 1) Backup ANTES de qualquer mudança — veja o callout de backup abaixo:
-#    o backup é MANUAL, o instalador NÃO faz backup do banco nem do bucket
+        snippet: `# 1) Backup antes de qualquer mudança (veja o callout de backup abaixo):
+#    o backup é manual: o instalador não faz backup do banco nem do bucket
 sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discovery.env
 #   confirme o database/usuário (padrão do instalador: discovery / discovery_app)
 sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
@@ -289,20 +316,20 @@ systemctl list-timers 'discovery-*' --no-pager`,
       {
         type: 'callout',
         tone: 'info',
-        title: 'Como escolher o escopo (e o que muda em automação)',
+        title: 'Escopo do update e comportamento em automação',
         text: 'No modo update interativo o wizard pergunta "Escolha quais componentes atualizar" já na abertura, com a opção 1 (Tudo) como padrão — pressionar Enter atualiza a aplicação inteira. Em execução não-interativa (--non-interactive) não há pergunta e o escopo assumido é "tudo". Se a atualização do sistema operacional foi habilitada no wizard, o apt-get update/upgrade roda antes de qualquer build.',
       },
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Backup automatizado ainda NÃO está implementado',
-        text: 'O recurso de backup está EM PROCESSO DE IMPLEMENTAÇÃO: hoje não existe backup automático do banco nem do object storage, e o instalador/modo update não faz cópia de segurança antes de aplicar mudanças. Enquanto o recurso não for liberado, se você precisar de backup ele deve ser feito MANUALMENTE por você, seguindo o procedimento abaixo. Trate-o como obrigatório antes de qualquer update.',
+        title: 'Backup automatizado não disponível nesta versão',
+        text: 'O backup automático do banco e do object storage ainda não está implementado: o instalador e o modo update não fazem cópia de segurança antes de aplicar mudanças. Até a liberação do recurso, execute o procedimento manual abaixo antes de qualquer update.',
       },
       {
         type: 'code',
-        title: 'Backup MANUAL antes de atualizar (não há automação)',
+        title: 'Backup manual antes de atualizar (não há automação)',
         language: 'bash',
-        snippet: `# ATENÇÃO: não existe backup automático — este procedimento é manual e é sua responsabilidade.
+        snippet: `# Não existe backup automático: este procedimento é manual e é sua responsabilidade.
 # Rode-o antes de um update e sempre que precisar de um ponto de restauração.
 
 # 1) Banco PostgreSQL — dump no formato custom (comprimido, restaurável por pg_restore)
@@ -311,7 +338,7 @@ sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discover
 sudo install -d -m 700 /backup
 sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
 
-# 2) Object storage — copie o bucket INTEIRO (anexos, pacotes próprios, gravações, relatórios)
+# 2) Object storage — copie o bucket inteiro (anexos, pacotes próprios, gravações, relatórios)
 #    RustFS local na porta 9000 ou storage externo/S3: use a ferramenta do seu provedor
 #    (rclone, aws s3 sync ou cópia do diretório de dados) para um destino fora do host
 
@@ -338,11 +365,11 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
         caption: 'Rotina mínima de manutenção recomendada',
         headers: ['Item', 'Periodicidade', 'Como fazer'],
         rows: [
-          ['Backup do PostgreSQL (manual)', 'Sob demanda e SEMPRE antes de atualizar', 'pg_dump -Fc do banco (padrão discovery / discovery_app) para um destino fora do host — não há backup automático, nem pelo instalador nem pela aplicação'],
-          ['Backup do object storage (manual)', 'Sob demanda e SEMPRE antes de atualizar', 'Copiar o bucket discovery-files (RustFS local na porta 9000 ou storage externo/S3): anexos, pacotes próprios, gravações e relatórios — também manual'],
+          ['Backup do PostgreSQL (manual)', 'Sob demanda e sempre antes de atualizar', 'pg_dump -Fc do banco (padrão discovery / discovery_app) para um destino fora do host — não há backup automático, nem pelo instalador nem pela aplicação'],
+          ['Backup do object storage (manual)', 'Sob demanda e sempre antes de atualizar', 'Copiar o bucket discovery-files (RustFS local na porta 9000 ou storage externo/S3): anexos, pacotes próprios, gravações e relatórios — também manual'],
           ['Saúde e guardas do servidor', 'Semanal', 'Conferir /health e os timers discovery-health-check.timer e discovery-api-runtime-guard.timer'],
           ['Certificado TLS', 'Mensal (conferência)', 'Validar a validade do certificado e o timer de renovação: discovery-letsencrypt-renew.timer ou discovery-zerossl-renew.timer'],
-          ['Espaço em disco e retenção', 'Mensal', 'Banco, bucket e gravações: ajuste a retenção para caber no disco em vez de apagar dados na mão'],
+          ['Espaço em disco e retenção', 'Mensal', 'Banco, bucket e gravações: ajuste a retenção para caber no disco em vez de excluir dados manualmente'],
           ['Checagens de sanitização', 'Mensal ou após incidente', 'Rodar as checagens de banco e de object storage em /settings/database-maintenance e aplicar só depois de ler o relatório'],
           ['Teste de restauração', 'Trimestral', 'Restaurar o dump manual em um host de homologação, subir a API e validar /health e login'],
           ['Identidade do NATS (trust anchor)', 'Só sob evento — não é rotação periódica', 'Ao reconstruir o servidor NATS ou reemitir a NKey, atualize Nats:ServerPublicKey e reinicie a API; não há ganho em rotacionar por calendário'],
@@ -351,13 +378,13 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
       {
         type: 'callout',
         tone: 'info',
-        title: 'O que o instalador já cuida sozinho',
+        title: 'O que o instalador já automatiza',
         text: 'Renovação de certificado (timer discovery-letsencrypt-renew ou discovery-zerossl-renew), guarda de runtime do serviço, health-check periódico, reinício dos serviços .NET quando o apt atualiza o runtime e regeneração do nginx a cada update. Na sua rotina, verifique — não refaça.',
       },
       {
         type: 'callout',
         tone: 'warning',
-        title: 'O que o instalador NÃO faz por você',
+        title: 'O que o instalador não faz',
         text: 'Backup: nem a instalação nem o modo update copiam o banco ou o bucket antes de aplicar mudanças — isso é manual e é sua responsabilidade (veja o callout de backup acima). Firewall e DNS também ficam fora do script, e o disco precisa de acompanhamento para não encher com gravações e retenção.',
       },
       {
@@ -382,7 +409,7 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
         caption: 'O que o instalador já faz automaticamente',
         headers: ['Item', 'O que ele entrega', 'Observação'],
         rows: [
-          ['nginx renderizado e ativado', 'Gera /etc/nginx/sites-available/discovery-rmm a partir do template, ativa em sites-enabled, remove o site default e guarda backup do anterior', 'Não edite esse arquivo à mão: o update regenera por padrão'],
+          ['nginx renderizado e ativado', 'Gera /etc/nginx/sites-available/discovery-rmm a partir do template, ativa em sites-enabled, remove o site default e guarda backup do anterior', 'Não edite esse arquivo manualmente: o update regenera por padrão'],
           ['Redirecionamento e TLS', 'Porta 80 redireciona para HTTPS (301); 443 com TLS 1.2/1.3, HTTP/2 e um default_server que rejeita host desconhecido', 'Sem ajuste manual no proxy'],
           ['Certificado e renovação', 'Escolha no wizard: self-signed (padrão), ZeroSSL ou Let\'s Encrypt via ACME, com timer de renovação automática', 'ACME por validação DNS: crie o registro TXT (há hook pronto para Cloudflare)'],
           ['Portal web publicado', 'Clona o DiscoveryRMM_Site, roda o build e publica o dist no vhost do portal', 'O Console já sobe em https://seu-dominio/'],
@@ -408,7 +435,7 @@ echo "NovaSenhaForte@2026" | dotnet run --project src/Discovery.Api -- --recover
           },
           {
             title: '4. Conclua o primeiro acesso',
-            description: 'Entre com os dados de login informados ou recebidos durante o processo de instalação (as credenciais do wizard do bootstrap; sem outra senha definida, o padrão admin / Mudar@123). O primeiro acesso é obrigatório: atualização dos dados — troca de senha (12+ caracteres, maiúscula, número e símbolo) e atualização do perfil/dados cadastrais — e cadastro da chave de MFA do administrador (FIDO2/WebAuthn ou TOTP).',
+            description: 'Entre com os dados de login informados ou recebidos durante o processo de instalação (as credenciais do wizard do bootstrap; sem outra senha definida, o padrão admin / Mudar@123). O primeiro acesso é obrigatório: atualização dos dados — troca de senha (12+ caracteres, maiúscula, número e símbolo) e atualização do perfil/dados cadastrais — e cadastro da chave de MFA do administrador no método exigido pelo papel (FIDO2/WebAuthn para o papel Admin).',
             route: 'https://seu-dominio/auth/login',
           },
         ],
@@ -435,7 +462,7 @@ curl -fsS https://seu-dominio/health           # API respondendo
         type: 'callout',
         tone: 'warning',
         title: 'Primeiro acesso: use as credenciais do processo de instalação',
-        text: 'O primeiro login é feito com os dados de login informados ou recebidos durante o processo de instalação — as credenciais que você definiu no wizard do bootstrap. Se o instalador não solicitou outra senha, use o padrão admin / Mudar@123. Nesse primeiro acesso são OBRIGATÓRIOS: (1) a atualização dos dados, com a troca de senha e a atualização do perfil/dados cadastrais; e (2) o cadastro da chave de MFA do administrador (FIDO2/WebAuthn ou TOTP). Sem essas duas etapas o Console não libera os módulos.',
+        text: 'O primeiro login é feito com os dados de login informados ou recebidos durante o processo de instalação — as credenciais que você definiu no wizard do bootstrap. Se o instalador não solicitou outra senha, use o padrão admin / Mudar@123. Nesse primeiro acesso são obrigatórios: (1) a atualização dos dados, com a troca de senha e a atualização do perfil/dados cadastrais; e (2) o cadastro da chave de MFA no método exigido pelo papel do administrador (FIDO2/WebAuthn para o papel Admin). Sem essas duas etapas o Console não libera os módulos.',
       },
       {
         type: 'table',
@@ -444,7 +471,7 @@ curl -fsS https://seu-dominio/health           # API respondendo
         rows: [
           ['Troca de senha', 'Obrigatória no primeiro acesso: 12+ caracteres, maiúscula, número e símbolo', '/auth/first-access'],
           ['Perfil', 'Atualização obrigatória dos dados cadastrais: nome, e-mail e dados de contato do técnico', '/identity/authentication'],
-          ['MFA', 'Cadastro da chave de MFA do administrador: FIDO2/WebAuthn ou TOTP, obrigatório para contas administrativas', '/auth/mfa/register'],
+          ['MFA', 'Cadastro da chave de MFA no método exigido pelo papel: o papel Admin exige FIDO2/WebAuthn; o Operator exige OTP/TOTP', '/auth/mfa/register'],
           ['Papéis e escopo', 'RBAC por ResourceType/ActionType e escopo Global/Cliente/Site', '/identity/roles'],
         ],
       },
@@ -463,7 +490,7 @@ curl -fsS https://seu-dominio/health           # API respondendo
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Não edite o nginx à mão',
+        title: 'Não edite o nginx manualmente',
         text: 'O instalador regenera /etc/nginx/sites-available/discovery-rmm a cada atualização (mantendo backup .bak). Personalizações manuais se perdem: prefira as variáveis do instalador/env ou um arquivo de include separado.',
       },
     ],
@@ -629,13 +656,13 @@ curl -fsS https://seu-dominio/health           # API respondendo
     navLabel: '1.8. Campos personalizados',
     badge: 'Parte 1 · Capítulo 8 · Metadados',
     title: 'Campos personalizados: guardar e coletar dados do endpoint',
-    lead: 'Campos personalizados são o jeito canônico de guardar metadados por Cliente, Site ou Agente — inclusive valores coletados automaticamente por scripts, como o ID do AnyDesk ou do TeamViewer.',
+    lead: 'Campos personalizados são a forma padronizada de guardar metadados por Cliente, Site ou Agente, inclusive valores coletados automaticamente por scripts, como o ID do AnyDesk ou do TeamViewer.',
     blocks: [
       {
         type: 'paragraphs',
         items: [
           'Cada definição de campo tem um escopo (Agente, Cliente ou Site), um tipo de dado (Texto, Número inteiro, Decimal, Data, Data/hora, Booleano, Lista suspensa ou Lista) e um conjunto de capacidades que diz quem pode ler e escrever.',
-          'As capacidades são o coração do modelo de segurança: agentRead permite que o script leia o valor na variável MDZ_CUSTOM_FIELDS; agentWrite permite que o script grave; webRead exibe o valor no Console; webEdit libera edição pelo suporte; runtimeAccessMode controla se o campo entra no runtime de qualquer script ou apenas em scripts vinculados.',
+          'As capacidades definem o controle de acesso do campo: agentRead permite que o script leia o valor na variável MDZ_CUSTOM_FIELDS; agentWrite permite que o script grave; webRead exibe o valor no Console; webEdit libera edição pelo suporte; runtimeAccessMode controla se o campo entra no runtime de qualquer script ou apenas em scripts vinculados.',
         ],
       },
       {
@@ -787,7 +814,7 @@ exit 0`,
     navLabel: '1.9. Deploy Tokens',
     badge: 'Parte 1 · Capítulo 9 · Implantação',
     title: 'Deploy Tokens: a chave que vincula o endpoint ao Cliente e ao Site',
-    lead: 'O Deploy Token é o que garante multi-tenancy desde o primeiro segundo: ele define em qual Cliente/Site o agente nasce e por quanto tempo a chave é válida.',
+    lead: 'O Deploy Token garante o multi-tenancy desde o registro: ele define em qual Cliente/Site o agente é criado e por quanto tempo a chave é válida.',
     blocks: [
       {
         type: 'steps',
@@ -804,7 +831,7 @@ exit 0`,
           },
           {
             title: '3. Instale nos endpoints',
-            description: 'Execute o instalador em modo silencioso. O agente se registra em POST /api/v1/agent-install/register e recebe o token definitivo mdz_...',
+            description: 'Execute o instalador em modo silencioso. O agente se registra em POST /api/v1/agent-register e recebe o token definitivo mdz_...',
           },
           {
             title: '4. Acompanhe a entrada dos agentes',
@@ -952,14 +979,14 @@ makensis ^
     part: 'install',
     navLabel: '1.11. Zero-Touch e pós-formatação',
     badge: 'Parte 1 · Capítulo 11 · Provisionamento',
-    title: 'Zero-Touch: instalar o Agent sem ninguém tocar na máquina',
+    title: 'Zero-Touch: provisionamento do Agent sem interação humana',
     lead: 'Provisione endpoints no fim da instalação do Windows (unattend), por GPO ou Intune — e recupere o vínculo automaticamente depois de uma formatação.',
     blocks: [
       {
         type: 'callout',
         tone: 'info',
-        title: 'O conceito em uma frase',
-        text: 'Zero-Touch significa que o endpoint nasce monitorado: o instalador roda como SYSTEM ao fim do setup do Windows, sem logon e sem operador, e o agente se registra sozinho no Cliente/Site definido pelo Deploy Token.',
+        title: 'Conceito',
+        text: 'Zero-Touch significa que o endpoint já é provisionado e monitorado ao fim do setup do Windows: o instalador roda como SYSTEM, sem logon e sem operador, e o agente se registra automaticamente no Cliente/Site definido pelo Deploy Token.',
       },
       {
         type: 'callout',
@@ -1047,8 +1074,9 @@ exit 0`,
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0zerotouch-install.ps1"
 
 # B) GPO — Script de inicialização de computador (Computer Configuration > Windows Settings > Scripts > Startup)
-#    copie o instalador para \\dominio\netlogon\\discovery\\ e aponte o script para ele
-Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.exe" -Wait -ArgumentList @(
+#    copie o instalador para \\\\dominio\\netlogon\\discovery\\ e aponte o script para ele
+$installer = Join-Path $env:LOGONSERVER 'netlogon\\discovery\\discovery-amd64-installer.exe'
+Start-Process -FilePath $installer -Wait -ArgumentList @(
   '/S','/M','/URL=https://rmm.empresa.com','/KEY=tok_exemplo_123','/AP=1'
 )
 
@@ -1129,7 +1157,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
     navLabel: '1.12. Como o Agent funciona',
     badge: 'Parte 1 · Capítulo 12 · Discovery Agent',
     title: 'Arquitetura dual-binary, ciclo de vida e recursos do Agent',
-    lead: 'Dois binários com papéis distintos: um serviço SYSTEM que faz o trabalho pesado e uma UI leve na sessão do usuário que conversa com o colaborador.',
+    lead: 'Dois binários com papéis distintos: um serviço SYSTEM responsável por coleta, automação e transporte, e uma UI leve na sessão do usuário que conversa com o colaborador.',
     blocks: [
       {
         type: 'cards',
@@ -1153,7 +1181,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
         items: [
           {
             title: 'Registro com Deploy Token e DPAPI',
-            description: 'Na primeira execução o agent envia hostname, SO e MAC/TPM para POST /api/v1/agent-install/register. O token mdz_... recebido é cifrado com Windows DPAPI (dpapi:v1:) em arquivo com ACL restrita a SYSTEM e Administrators.',
+            description: 'Na primeira execução o agent envia hostname, SO e MAC/TPM para POST /api/v1/agent-register. O token mdz_... recebido é cifrado com Windows DPAPI (dpapi:v1:) em arquivo com ACL restrita a SYSTEM e Administrators.',
           },
           {
             title: 'Fase 1 (~2s) — Inventário inicial e SQLite WAL',
@@ -1196,6 +1224,83 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
         tone: 'tip',
         title: 'Como abrir o Modo Debug local no Agent',
         text: 'Feche o agent pelo ícone da bandeja (botão direito → Sair) e abra-o novamente segurando Shift. O Modo Debug libera logs locais, identidade TPM 2.0 EK / SMBIOS UUID e todas as abas de diagnóstico, mesmo que ocultas por política do servidor.',
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'A atualização automática do Agent (self-update) tem duas camadas independentes: o repositório de releases, administrado em /settings/agent-updates, e a política efetiva de atualização, lida do campo AgentUpdatePolicyJson da configuração do escopo. Alterar uma camada não substitui a outra: a tela publica e promove versões; a política decide se o agente pode atualizar, para qual versão, em qual canal e para qual percentual da frota.',
+          'Em /settings/agent-updates, "Sincronizar" atualiza o repositório de releases e "Sync + Build" gera o build do Agent. A lista de Releases permite "Promover" uma versão, e o Dashboard de Rollout mostra total, atualizados, pendentes e com falha. Nenhum desses controles altera AgentUpdatePolicyJson.',
+          'A política AgentUpdatePolicyJson fica na configuração de Servidor, Cliente ou Site (herdada na ordem Servidor → Cliente → Site, com o nível mais específico prevalecendo) e é definida pela API de configurações: PATCH /api/v1/configurations/server, /clients/{clientId} ou /sites/{siteId}, com o JSON como string no campo AgentUpdatePolicyJson. O Console não oferece um editor dedicado para esse JSON; use a configuração de escopo. O simulador de configuração efetiva (/settings/effective) mostra "Atualização do Agente" como objeto JSON e indica a origem (Servidor, Cliente ou Site).',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'Campos de AgentUpdatePolicyJson usados no self-update do Agent',
+        headers: ['Campo', 'Efeito', 'Valores e padrão'],
+        rows: [
+          ['enabled', 'Liga ou desliga o self-update para o escopo.', 'Padrão: false'],
+          ['channel', 'Canal de releases considerado na escolha da versão.', 'Padrão: stable; deve corresponder ao canal de uma release publicada'],
+          ['checkOnStartup / checkPeriodically / checkOnSyncManifest', 'Definem quando o Agent verifica se há atualização: ao iniciar, periodicamente e ao sincronizar o manifesto.', 'Booleanos; padrão: true'],
+          ['checkEveryHours', 'Intervalo da verificação periódica, em horas.', '1 a 168; padrão: 6'],
+          ['targetVersion', 'Versão alvo preferencial. Se não existir no canal, vale a release mais recente.', 'Versão semântica; padrão: vazio (mais recente do canal)'],
+          ['minimumRequiredVersion', 'Piso de versão: agentes abaixo dele recebem a atualização como obrigatória (Mandatory).', 'Versão semântica; padrão: vazio'],
+          ['allowDeferral / maxDeferralHours', 'Permitem ao usuário adiar a instalação e limitam o prazo do adiamento.', 'Padrão: true / 24; máximo de 720 horas'],
+          ['preferredArtifactType', 'Tipo de artefato preferido para o download.', '0 = Installer, 1 = Portable; padrão: 1 (Portable)'],
+          ['rolloutPercentage', 'Percentual da frota elegível ao rollout.', '0 a 100; padrão: 100'],
+          ['requireSignatureValidation', 'Exige assinatura Authenticode válida no instalador baixado de URL externa.', 'Booleano; padrão: false. O endpoint oficial continua validado por SHA-256'],
+        ],
+      },
+      {
+        type: 'code',
+        title: 'AgentUpdatePolicyJson — exemplo para um piloto de 10% da frota',
+        language: 'json',
+        snippet: `{
+  "enabled": true,
+  "channel": "stable",
+  "checkOnStartup": true,
+  "checkPeriodically": true,
+  "checkOnSyncManifest": true,
+  "checkEveryHours": 6,
+  "targetVersion": "1.8.4",
+  "minimumRequiredVersion": "1.8.0",
+  "allowDeferral": true,
+  "maxDeferralHours": 24,
+  "preferredArtifactType": 1,
+  "rolloutPercentage": 10,
+  "requireSignatureValidation": true
+}`,
+      },
+      {
+        type: 'steps',
+        title: 'Rollout gradual do Agent (piloto → percentual maior)',
+        items: [
+          {
+            title: '1. Publique e promova a release',
+            description: 'Em /settings/agent-updates, execute "Sincronizar" e depois "Sync + Build". Confira a versão na lista de Releases e use "Promover" para distribuí-la. O Dashboard de Rollout passa a acompanhar os agentes.',
+            route: '/settings/agent-updates',
+          },
+          {
+            title: '2. Configure a política no escopo piloto',
+            description: 'Grave AgentUpdatePolicyJson na configuração de um Site ou Cliente piloto pela API (PATCH /api/v1/configurations/sites/{siteId} ou /clients/{clientId}). Use enabled=true, channel igual ao da release promovida, targetVersion igual à versão promovida e rolloutPercentage=10. Confirme a origem e o objeto em /settings/effective.',
+            route: 'API: PATCH /api/v1/configurations/sites/{siteId} · /settings/effective',
+          },
+          {
+            title: '3. Valide a elegibilidade e o desfecho',
+            description: 'O rollout é determinístico: o servidor calcula SHA-256(agentId) e usa o resto módulo 100; o agente é elegível quando o valor é menor que rolloutPercentage. Agentes em manutenção ficam fora. Acompanhe no Dashboard de Rollout e, no detalhe do agente, use "Atualizar agente" quando precisar disparar a atualização manualmente.',
+            route: '/settings/agent-updates · /agents/:id',
+          },
+          {
+            title: '4. Amplie o percentual depois do piloto',
+            description: 'Sem falhas no piloto, eleve rolloutPercentage para 50 e depois para 100, mantendo a mesma targetVersion. Para uma atualização obrigatória, eleve minimumRequiredVersion; para pausar, use enabled=false (ou reduza o percentual para 0).',
+            route: 'API: PATCH /api/v1/configurations/sites/{siteId}',
+          },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Limites e padrões da política',
+        text: 'Padrões de AgentUpdatePolicy: enabled=false, channel="stable", checkEveryHours=6 (aceito 1–168), rolloutPercentage=100 (0–100), allowDeferral=true, maxDeferralHours=24 (0–720), preferredArtifactType="Portable" e requireSignatureValidation=false; targetVersion e minimumRequiredVersion são versões semânticas opcionais. O validador normaliza o canal para minúsculas e remove o "v" inicial dos campos de versão. O servidor aplica enabled, channel, targetVersion, minimumRequiredVersion, rolloutPercentage e preferredArtifactType ao montar o manifesto; o Agent lê as flags de verificação, checkEveryHours, preferredArtifactType e requireSignatureValidation. No código revisado, allowDeferral e maxDeferralHours são validados, mas não há branch de enforcement que os referencie — não trate esses campos como limite rígido sem testar o seu build.',
       },
     ],
   },

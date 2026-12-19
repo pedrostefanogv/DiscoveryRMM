@@ -25,8 +25,8 @@ export const docsPtParts: DocPart[] = [
 ];
 
 const ui: DocsUiCopy = {
-  portalBadge: 'Documentação Oficial · Ecossistema DiscoveryRMM',
-  portalTitle: 'Guias & Referência',
+  portalBadge: 'Documentação oficial · DiscoveryRMM',
+  portalTitle: 'Guias e referência',
   backToHome: 'Voltar à página inicial',
   searchPlaceholder: 'Buscar capítulo ou tópico...',
   searchLabel: 'Filtrar capítulos da documentação',
@@ -37,13 +37,13 @@ const ui: DocsUiCopy = {
   copyErrorLabel: 'Falha ao copiar',
   previousLabel: 'Capítulo anterior',
   nextLabel: 'Próximo capítulo',
-  repoLinksTitle: 'Repositórios & Referências',
+  repoLinksTitle: 'Repositórios e referências',
   repoLinks: [
     { label: 'Servidor (DiscoveryRMM_API)', href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API' },
     { label: 'Agent Windows (Releases)', href: 'https://github.com/pedrostefanogv/DiscoveryRMM_Agent/releases' },
     {
-      label: 'Guia de Configuração (API)',
-      href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
+      label: 'Documentação da API',
+      href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API/tree/release/docs',
     },
   ],
 };

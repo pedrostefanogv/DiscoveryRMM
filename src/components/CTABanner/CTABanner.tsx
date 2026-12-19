@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n';
 const CTA_LINKS = [
   'https://github.com/pedrostefanogv/DiscoveryRMM_API',
   'https://github.com/pedrostefanogv/DiscoveryRMM_Agent/releases',
-  'https://github.com/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
+  'https://github.com/pedrostefanogv/DiscoveryRMM_API/tree/release/docs',
 ];
 
 function CTABanner() {

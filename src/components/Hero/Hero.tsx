@@ -31,9 +31,11 @@ function Hero() {
 
         <h1 className="hero__title">
           {text.hero.titlePrefix}{' '}
-          <span className="hero__gradient-text">{text.hero.titleAccentPrimary}</span>{' '}
-          {text.hero.titleMiddle}{' '}
-          <span className="hero__gradient-text">{text.hero.titleAccentSecondary}</span>
+          <span className="hero__gradient-text">{text.hero.titleAccentPrimary}</span>
+          {text.hero.titleMiddle ? <> {text.hero.titleMiddle}</> : null}
+          {text.hero.titleAccentSecondary ? (
+            <> <span className="hero__gradient-text">{text.hero.titleAccentSecondary}</span></>
+          ) : null}
         </h1>
 
         <p className="hero__subtitle">

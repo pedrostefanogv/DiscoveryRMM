@@ -34,7 +34,7 @@ function block(b, prefix) {
   if (b.type === 'paragraphs') return paras(b.items);
   if (b.type === 'callout') return '<aside class="callout"><strong>' + esc(b.title) + '</strong><p>' + esc(b.text) + '</p></aside>';
   if (b.type === 'code') return '<figure class="code"><figcaption>' + esc(b.language + (b.title ? ' - ' + b.title : '')) + '</figcaption>' + pre(b.snippet) + '</figure>';
-  if (b.type === 'image') return '<figure class="shot"><img src="' + esc(base + 'screenshots/' + b.file) + '" alt="' + esc(b.alt) + '" width="1280" height="800" loading="lazy" decoding="async">' + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+  if (b.type === 'image') return '<figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="' + esc(base + 'screenshots/dark/' + b.file) + '"><img src="' + esc(base + 'screenshots/light/' + b.file) + '" alt="' + esc(b.alt) + '" width="1280" height="800" loading="lazy" decoding="async"></picture>' + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
   if (b.type === 'table') {
     const head = b.headers.map((h) => '<th scope="col">' + esc(h) + '</th>').join('');
     const rows = b.rows.map((row) => '<tr>' + row.map((c, i) => (i === 0 ? '<th scope="row">' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>')).join('') + '</tr>').join('');

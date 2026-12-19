@@ -7,7 +7,7 @@ const BRAND_ICON_SRC = `${import.meta.env.BASE_URL}apple-touch-icon.png`;
 const PROJECT_LINKS = [
   'https://github.com/pedrostefanogv/DiscoveryRMM_API',
   'https://github.com/pedrostefanogv/DiscoveryRMM_Agent/releases',
-  'https://github.com/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
+  'https://github.com/pedrostefanogv/DiscoveryRMM_API/tree/release/docs',
 ];
 
 const RESOURCE_LINKS = ['#features', '#showcase', '#architecture', '#quickstart', '#how-it-works'];

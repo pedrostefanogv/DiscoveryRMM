@@ -11,7 +11,7 @@ export const installEnSections: DocSection[] = [
     navLabel: '1.1. Overview & architecture',
     badge: 'Part 1 · Chapter 1 · Architecture',
     title: 'How DiscoveryRMM works end to end',
-    lead: 'Meet the four components of the ecosystem, the real-time transport, and which of the three documentation parts to follow for your role.',
+    lead: 'The four components of the ecosystem, the real-time transport, and which of the three documentation parts to follow for your role.',
     blocks: [
       {
         type: 'paragraphs',
@@ -22,7 +22,7 @@ export const installEnSections: DocSection[] = [
       },
       {
         type: 'cards',
-        title: 'Pick your starting point',
+        title: 'Choose a starting point',
         items: [
           {
             title: 'Part 1 — Installation & Deployment',
@@ -34,7 +34,7 @@ export const installEnSections: DocSection[] = [
           {
             title: 'Part 2 — Fleet Operations',
             badge: 'NOC / IT',
-            description: 'Agent fleet, automatic labels, remote access, scripts, automation, software, patches, sensors, reports, tickets and AI.',
+            description: 'Agent fleet, automatic labels, remote access, scripts, automation, software, patches, sensors, reports, tickets, AI and identity and access management.',
             meta: 'Go to Part 2 →',
             href: '#/docs/interface',
           },
@@ -51,7 +51,7 @@ export const installEnSections: DocSection[] = [
         type: 'code',
         title: 'Communication topology and canonical subjects',
         language: 'text',
-        snippet: `Discovery Agent (Windows) ──► POST /api/v1/agent-install/register (Deploy Token)
+        snippet: `Discovery Agent (Windows) ──► POST /api/v1/agent-register (Deploy Token)
                            ◄── { agentId, token: "mdz_...", clientId, siteId }
                            ──► GET  /api/v1/agent-auth/me/configuration
                            ◄── { natsServerHost, natsUseWssExternal, policies }
@@ -73,7 +73,7 @@ JetStream streams per tenant:
         caption: 'Release channels and environment policy',
         headers: ['Channel / Branch', 'Audience', 'Behaviour', 'Recommendation'],
         rows: [
-          ['dev', 'Pre-release testing', 'Active development (only usable channel right now)', 'Use this branch to test before the official launch'],
+          ['dev', 'Pre-release testing', 'Active development (the only channel available before launch)', 'Use for pre-release testing until launch'],
           ['beta', 'Pre-production', 'New features in final validation (coming soon)', 'Will open after dev stabilization'],
           ['release (Stable)', 'Production', 'Only validated, tested code (coming soon)', 'Default for production after launch'],
           ['lts', 'Long-Term Support', 'Stability and critical fixes only (coming soon)', 'Will open after release stabilization'],
@@ -82,8 +82,27 @@ JetStream streams per tenant:
       {
         type: 'callout',
         tone: 'tip',
-        title: 'Hierarchy is the backbone of the platform',
-        text: 'Almost everything inherits from Global → Client → Site → Agent: permissions, patch policies, sensors, automation, App Store catalogue, maintenance windows and SLA rules. Structure Clients and Sites well in Part 1 and all of Part 2 becomes simple.',
+        title: 'Configuration inheritance across the platform',
+        text: 'Most settings inherit from Global → Client → Site → Agent: patch policies, sensors, automation, App Store catalogue, maintenance windows and SLA rules. A consistent Client and Site structure in Part 1 reduces the configuration work in Part 2.',
+      },
+      {
+        type: 'table',
+        caption: 'Functional coverage: where each capability is explained',
+        headers: ['Landing area', 'Where it is explained', 'Example and limit'],
+        rows: [
+          ['Authentication and access control', '2.19. Identity, authentication and permissions (IAM) · 1.5. Web Console, HTTPS & first access · 3.3. Per-module configuration & inheritance', 'Example: create a role with Agents.View, Clients.View, Sites.View and Tickets.View, assign it to a group at Site scope and verify the result with a pilot user. Limit: RBAC does not replace the department ticket rules (2.17); role assignments stop at Site scope.'],
+          ['Endpoint inventory', '2.2. Fleet operations (Viewing and refreshing inventory) · 2.11. Alerts, notifications & reports · 1.12. How the Agent works', 'Example: set inventoryIntervalHours and run an on-demand full refresh from the agent detail. Limit: 200 listening ports and 5,000 connections per agent; Windows Server blocks are stored but are not yet report datasets.'],
+          ['AI-assisted support', '2.13. Knowledge, AI & MCP · 2.12. Tickets & Service Board', 'Example: AI Chat with an enabled MCP tool, semantic knowledge search and ticket triage. Limit: only explicitly enabled tools may run; AI consumption is bounded by per-client budgets and cost limits.'],
+          ['Tickets and SLA', '2.12. Tickets & Service Board · 2.17. Ticket permission by department', 'Example: create an SLA calendar, link it to a workflow profile and add an escalation rule; the requester rates the service after closure. Limit: without a workflow profile no SLA is calculated; without a calendar the SLA runs 24x7.'],
+          ['Automatic ticket creation', '2.12. Tickets & Service Board (Auto-Tickets) · 2.9. Sensors & thresholds · 2.10. Script sensors', 'Example: a DiskSpace sensor that fails opens a ticket by rule and closes it when the sensor recovers. Limit: an IsFinal workflow state is required; deduplication and cooldown apply and AI mode defaults to Suggest.'],
+          ['Remote access', '2.4. Remote access', 'Example: screen, terminal, files, registry and WebRDP from the agent detail. Limit: NoProxy=64 blocks the LAN proxy and NoRdp=128 blocks WebRDP; the default is 5 concurrent sessions per type.'],
+          ['Script and application automation', '2.5. Script library · 2.6. Automation tasks · 2.7. Software & App Store', 'Example: a versioned PowerShell script with parameters, an on-demand or scheduled task and collector output. Limit: collector output is written only on success; script output is capped at 4,000 characters and tasks run as SYSTEM.'],
+          ['P2P distribution', '2.18. Reliability & internals (P2P distribution in practice) · 2.6. Automation tasks', 'Example: preload a package on one agent and confirm a second agent reports a peer in its heartbeat card. Limit: same LAN and same Client; blocked multicast or a missing firewall rule leaves the download on the normal source.'],
+          ['Applications and provisioning', '2.7. Software & App Store · 1.11. Zero-Touch & post-format recovery · 1.10. Minimal installer & Agent install · 1.12. How the Agent works (Agent self-update policy and rollout)', 'Example: publish a package in the App Store, install it by Zero-Touch and promote an Agent release with a gradual rollout. Limit: new zero-touch endpoints await approval; Windows 7/8/8.1 are unsupported and Agent self-update is disabled by default.'],
+          ['Reports and audit', '2.11. Alerts, notifications & reports · 2.16. Governance & administration · 2.19. Identity, authentication and permissions (IAM)', 'Example: run softwareInventory with the Por cliente/site preset and schedule XLSX, CSV or Markdown delivery. Limit: 10,000 rows recommended; PDF comes from browser printing; /settings/audit covers configuration, not user activity.'],
+          ['Knowledge base and MCP', '2.13. Knowledge, AI & MCP · 3.1. Support chat & live assistance', 'Example: an internal article used as a runbook, semantic search with pgvector and an audited MCP tool call. Limit: embeddings are optional; each MCP tool must be authorized and tool audit recording is best-effort.'],
+          ['Multi-client and IAM', '1.6. Client setup · 1.7. Sites, departments & hierarchy · 2.17. Ticket permission by department · 2.19. Identity, authentication and permissions (IAM) · 2.16. Governance & administration', 'Example: Client → Site → Agent hierarchy with a group role bound to one Site; API tokens inherit the user permissions. Limit: departments are not a configuration inheritance level; tenant isolation is enforced by the API and NATS ACLs, not only by the menu.'],
+        ],
       },
     ],
   },
@@ -134,11 +153,19 @@ JetStream streams per tenant:
         caption: 'Windows endpoint requirements (Discovery Agent)',
         headers: ['Item', 'Specification', 'Details'],
         rows: [
-          ['Operating System', 'Windows 10 or Windows 11, 64-bit (x64)', 'Install via NSIS (.exe) or Zero-Touch (unattend/GPO/Intune)'],
+          ['Operating System', 'Windows 10/11 x64, or Windows Server 2016 or later (x64)', 'Windows 7, 8 and 8.1 are not supported and are rejected by the installer. Install via NSIS (.exe) or Zero-Touch (unattend/GPO/Intune).'],
+          ['Build toolchain (source builds only)', 'Go 1.27 (go.mod: go 1.27.0; toolchain go1.27.3) and Wails v3', 'Required only to build the Agent from source; the official installers do not depend on a local Go toolchain.'],
           ['UI Runtime', 'Microsoft Edge WebView2 Runtime', 'Included in the installer flow; used only by discovery-agent.exe'],
           ['Hardware Identity', 'TPM 2.0 + SMBIOS UUID (recommended)', 'Endpoint fingerprint and post-format recovery'],
           ['Privileges', 'Installer requires Administrator; service runs as SYSTEM', 'The UI Companion runs in the interactive user session'],
-          ['Windows Firewall', 'Automatic rules for domain/private profiles', 'Only needed when P2P sharing (mDNS/UDP) is enabled on the LAN'],
+          ['Windows Firewall', 'Inbound allow rules for the service and P2P ports on domain/private profiles: TCP 41080-41120 and 41121; UDP 41121', 'mDNS discovery uses UDP 5353 multicast and must be permitted between peers on the same LAN.'],
+        ],
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'The Agent supports Windows 10 and Windows 11 x64 and Windows Server 2016 or later. Windows 7, 8 and 8.1 are not supported: the installer aborts the installation on purpose (exit code 64), because the Go toolchain and WebView2 require Windows 10/Server 2016+. On Windows 10, the internal floors are WebView2 1803+, curl.exe 1803+, SetProcessDpiAwarenessContext 1703+ and CreatePseudoConsole 1809+ (with fallback/check).',
+          'On Windows servers, the Agent also collects Windows Server-specific inventory (roles and features, Hyper-V, RAID/BMC, Storage Spaces, RDS sessions and failover cluster) when the feature is installed on the host. Chapter 2.2 details the collection and limits.',
         ],
       },
       {
@@ -151,7 +178,7 @@ JetStream streams per tenant:
         type: 'callout',
         tone: 'warning',
         title: 'Do not use SQLite on the server',
-        text: 'DiscoveryRMM refuses SQLite at runtime: PostgreSQL 15+ with the pgvector extension is mandatory. Install the pgvector package on the database host and enable it with CREATE EXTENSION IF NOT EXISTS vector; on the configured database.',
+        text: 'DiscoveryRMM refuses SQLite at runtime: PostgreSQL 15+ with the pgvector extension is mandatory. Install the pgvector package on the database host and, on the configured database, run CREATE EXTENSION IF NOT EXISTS vector.',
       },
     ],
   },
@@ -167,7 +194,7 @@ JetStream streams per tenant:
         type: 'callout',
         tone: 'warning',
         title: 'Currently available only on the dev branch (pre-release)',
-        text: 'For anyone who wants to test DiscoveryRMM before the official launch, only the dev branch build is usable right now. The release, beta, and lts channels will open after stabilization.',
+        text: 'Before the official launch, DiscoveryRMM is available only on the dev branch. The release, beta and lts channels will open after stabilization.',
       },
       {
         type: 'steps',
@@ -184,7 +211,7 @@ JetStream streams per tenant:
           },
           {
             title: '3. Select the dev channel',
-            description: 'In the wizard select option 4 (dev — the only usable channel for testing right now). For unattended automation, set DISCOVERY_RELEASE_CHANNEL=dev.',
+            description: 'In the wizard, select option 4 (dev — the only channel available for testing before launch). For unattended automation, set DISCOVERY_RELEASE_CHANNEL=dev.',
             code: 'DISCOVERY_RELEASE_CHANNEL=dev bash -c "$(curl -fsSL https://raw.githubusercontent.com/pedrostefanogv/DiscoveryRMM_API/dev/scripts/linux/bootstrap_install_discovery.sh)"',
           },
           {
@@ -207,7 +234,7 @@ JetStream streams per tenant:
             summary: 'API fails to start: vector / pgvector extension not found',
             paragraphs: [
               'The server requires PostgreSQL 15+ with pgvector installed on the target database.',
-              'Install the postgresql-<version>-pgvector package on the database host and run CREATE EXTENSION IF NOT EXISTS vector;',
+              'Install the postgresql-<version>-pgvector package on the database host and run CREATE EXTENSION IF NOT EXISTS vector on the configured database.',
             ],
           },
           {
@@ -234,29 +261,29 @@ JetStream streams per tenant:
     navLabel: '1.4. Update, backup & recovery',
     badge: 'Part 1 · Chapter 4 · Maintenance',
     title: 'Update, back up and recover the server',
-    lead: 'The central server never updates itself: you drive the cycle with the same script used for installation. This chapter covers how to update the whole application or just one part of it, the manual backup that remains your responsibility, administrative access recovery and the periodic routine that actually makes sense.',
+    lead: 'The central server does not update itself: updates use the same script as installation. This chapter covers updating the whole application or a single component, the manual backup that remains your responsibility, administrative access recovery and the periodic maintenance routine.',
     blocks: [
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Server updates are always manual',
-        text: 'Unlike the Windows Agent (which self-updates), the central server never updates on its own. Validate the version in staging and only then run the installer with --mode update in production.',
+        title: 'Server updates are manual',
+        text: 'Unlike the Windows Agent (which self-updates), the central server does not update independently. Validate the version in staging, then run the installer with --mode update in production.',
       },
       {
         type: 'paragraphs',
         items: [
-          'The server update is performed by the SAME script used for installation — the bootstrap. There is no parallel path: rerun the script with --mode update and it updates the code, republishes the artifacts, reapplies the TLS choices, regenerates nginx and applies migrations.',
-          'By default the update refreshes the WHOLE APPLICATION at once: the API (.NET), the web portal (Console) and the Windows agent side. That is what you want on an up-to-date server, with all three parts on the same version.',
-          'If you do not need to touch everything, that is fine: the wizard asks for the SCOPE right at the start of update mode and lets you update the parts SEPARATELY — API only, web portal only, or agents only. The script runs only the selected piece.',
-          'The recommended path for the set is the update script in its default option (everything). The separate parts are for when only one of them changed — and they line back up on the next full update.',
+          'The server update uses the same script as installation — the bootstrap. There is no separate update path: rerun the script with --mode update to update the code, republish the artifacts, reapply the TLS choices, regenerate nginx and apply migrations.',
+          'By default the update refreshes the whole application at once: the API (.NET), the web portal (Console) and the Windows agent side. This keeps all three parts on the same version.',
+          'When a full update is not required, the wizard asks for the scope at the start of update mode and allows components to be updated separately — API only, web portal only, or agents only. The script runs only the selected component.',
+          'The recommended default is to update everything. Use a component option when only that component changed; all components are aligned again on the next full update.',
         ],
       },
       {
         type: 'code',
         title: 'Update with the same script used for installation (--mode update)',
         language: 'bash',
-        snippet: `# 1) Backup BEFORE any change — see the backup callout below:
-#    the backup is MANUAL, the installer does NOT back up the database or the bucket
+        snippet: `# 1) Back up before any change — see the backup callout below:
+#    the backup is manual; the installer does not back up the database or the bucket
 sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discovery.env
 #   confirm the database/user (installer defaults: discovery / discovery_app)
 sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
@@ -279,7 +306,7 @@ systemctl list-timers 'discovery-*' --no-pager`,
         caption: 'Update scope: everything or just one part',
         headers: ['Wizard option', 'What it updates', 'When it makes sense'],
         rows: [
-          ['1) Everything (API + web portal + agent)', 'The whole application: .NET backend, Web Console build and the Windows agent repository/rebuild', 'Default (just press Enter). Use it to keep all three parts on the same version'],
+          ['1) Everything (API + web portal + agent)', 'The whole application: .NET backend, Web Console build and the Windows agent repository/rebuild', 'Default (press Enter). Use it to keep all three parts on the same version'],
           ['2) API only (.NET backend)', 'The server only: publishes the backend, refreshes the storage and remote access variables and restarts the service with health check and rollback', 'A fix that lives only in the backend, without touching the published Console or the interface'],
           ['3) Web portal only (frontend)', 'The interface only: clones/updates DiscoveryRMM_Site, runs the build and publishes dist to the portal vhost', 'A screen, text or layout change in the Console — without touching the API or taking the backend down'],
           ['4) Agent only (repository + rebuild via API)', 'The agents only: updates the Windows installer repository and triggers the rebuild through the API, with no server downtime', 'When what changed is the endpoint side and you want to publish a new installer without touching the API or the Console'],
@@ -294,14 +321,14 @@ systemctl list-timers 'discovery-*' --no-pager`,
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Automated backup is NOT implemented yet',
-        text: 'The backup feature is STILL BEING IMPLEMENTED: there is no automatic backup of the database or the object storage today, and the installer/update mode does not take a safety copy before applying changes. Until the feature ships, if you need a backup it must be done MANUALLY by you, following the procedure below. Treat it as mandatory before any update.',
+        title: 'Automated backup is not implemented yet',
+        text: 'The backup feature is still being implemented: there is no automatic backup of the database or object storage today, and the installer/update mode does not take a safety copy before applying changes. Until the feature ships, a backup must be made manually, following the procedure below. Treat it as mandatory before any update.',
       },
       {
         type: 'code',
-        title: 'MANUAL backup before updating (there is no automation)',
+        title: 'Manual backup before updating (no automation)',
         language: 'bash',
-        snippet: `# ATTENTION: there is no automatic backup — this procedure is manual and it is your responsibility.
+        snippet: `# Note: there is no automatic backup — this procedure is manual and is your responsibility.
 # Run it before an update and whenever you need a restore point.
 
 # 1) PostgreSQL database — custom-format dump (compressed, restorable with pg_restore)
@@ -310,11 +337,11 @@ sudo grep -m1 'ConnectionStrings__DefaultConnection' /etc/discovery-api/discover
 sudo install -d -m 700 /backup
 sudo -u postgres pg_dump -Fc discovery > /backup/discovery-$(date +%F-%H%M).dump
 
-# 2) Object storage — copy the WHOLE bucket (attachments, in-house packages, recordings, reports)
+# 2) Object storage — copy the whole bucket (attachments, in-house packages, recordings, reports)
 #    Local RustFS on port 9000 or external/S3 storage: use your provider tooling
 #    (rclone, aws s3 sync or a copy of the data directory) to an off-host destination
 
-# 3) Take both copies OFF THE HOST (external disk, NAS or storage with versioning):
+# 3) Take both copies off the host (external disk, NAS or storage with versioning):
 #    a dump on the same disk does not protect against disk failure or ransomware
 ls -lh /backup/
 
@@ -337,11 +364,11 @@ echo "NewStrongPassword@2026" | dotnet run --project src/Discovery.Api -- --reco
         caption: 'Recommended minimum maintenance routine',
         headers: ['Item', 'Frequency', 'How'],
         rows: [
-          ['PostgreSQL backup (manual)', 'On demand and ALWAYS before updating', 'pg_dump -Fc of the database (defaults discovery / discovery_app) to a destination off the host — there is no automatic backup, neither from the installer nor from the application'],
-          ['Object storage backup (manual)', 'On demand and ALWAYS before updating', 'Copy the discovery-files bucket (local RustFS on port 9000 or external/S3 storage): attachments, in-house packages, recordings and reports — also manual'],
+          ['PostgreSQL backup (manual)', 'On demand and always before updating', 'pg_dump -Fc of the database (defaults discovery / discovery_app) to a destination off the host — there is no automatic backup, neither from the installer nor from the application'],
+          ['Object storage backup (manual)', 'On demand and always before updating', 'Copy the discovery-files bucket (local RustFS on port 9000 or external/S3 storage): attachments, in-house packages, recordings and reports — also manual'],
           ['Server health and guards', 'Weekly', 'Check /health and the discovery-health-check.timer and discovery-api-runtime-guard.timer timers'],
           ['TLS certificate', 'Monthly (check)', 'Verify certificate validity and the renewal timer: discovery-letsencrypt-renew.timer or discovery-zerossl-renew.timer'],
-          ['Disk space and retention', 'Monthly', 'Database, bucket and recordings: tune retention so it fits the disk instead of deleting data by hand'],
+          ['Disk space and retention', 'Monthly', 'Database, bucket and recordings: tune retention so it fits the disk instead of deleting data manually'],
           ['Sanitization checks', 'Monthly or after an incident', 'Run the database and object storage checks in /settings/database-maintenance and apply only after reading the report'],
           ['Restore drill', 'Quarterly', 'Restore the manual dump on a staging host, start the API and validate /health and login'],
           ['NATS identity (trust anchor)', 'Event-driven only — not a periodic rotation', 'When rebuilding the NATS server or reissuing the NKey, update Nats:ServerPublicKey and restart the API; there is no gain in rotating it on a schedule'],
@@ -350,13 +377,13 @@ echo "NewStrongPassword@2026" | dotnet run --project src/Discovery.Api -- --reco
       {
         type: 'callout',
         tone: 'info',
-        title: 'What the installer already takes care of',
+        title: 'What the installer already handles',
         text: 'Certificate renewal (discovery-letsencrypt-renew or discovery-zerossl-renew timer), service runtime guard, periodic health check, restarting the .NET services when apt upgrades the runtime, and regenerating nginx on every update. In your routine, verify — do not redo.',
       },
       {
         type: 'callout',
         tone: 'warning',
-        title: 'What the installer does NOT do for you',
+        title: 'What the installer does not do for you',
         text: 'Backup: neither the installation nor update mode copies the database or the bucket before applying changes — that is manual and it is your responsibility (see the backup callout above). Firewall and DNS also stay outside the script, and the disk needs monitoring so it does not fill up with recordings and retention.',
       },
       {
@@ -381,7 +408,7 @@ echo "NewStrongPassword@2026" | dotnet run --project src/Discovery.Api -- --reco
         caption: 'What the installer already does automatically',
         headers: ['Item', 'What it delivers', 'Note'],
         rows: [
-          ['nginx rendered and enabled', 'Generates /etc/nginx/sites-available/discovery-rmm from the template, enables it in sites-enabled, removes the default site and keeps a backup of the previous one', 'Do not edit that file by hand: the update regenerates it by default'],
+          ['nginx rendered and enabled', 'Generates /etc/nginx/sites-available/discovery-rmm from the template, enables it in sites-enabled, removes the default site and keeps a backup of the previous one', 'Do not edit that file manually: the update regenerates it by default'],
           ['Redirect and TLS', 'Port 80 redirects to HTTPS (301); 443 with TLS 1.2/1.3, HTTP/2 and a default_server that rejects unknown hosts', 'No manual proxy work'],
           ['Certificate and renewal', 'Wizard choice: self-signed (default), ZeroSSL or Let\'s Encrypt over ACME, with an automatic renewal timer', 'ACME via DNS validation: create the TXT record (a ready-made Cloudflare hook exists)'],
           ['Web portal published', 'Clones DiscoveryRMM_Site, runs the build and publishes dist into the portal vhost', 'The Console is already served at https://your-domain/'],
@@ -407,7 +434,7 @@ echo "NewStrongPassword@2026" | dotnet run --project src/Discovery.Api -- --reco
           },
           {
             title: '4. Complete the first access',
-            description: 'Sign in with the login details provided or received during the installation process (the bootstrap wizard credentials; with no other password defined, the default admin / Mudar@123). The first access is mandatory: updating the data — password change (12+ characters, uppercase, number and symbol) and profile/registration data update — and registering the administrator MFA key (FIDO2/WebAuthn or TOTP).',
+            description: 'Sign in with the login details provided during installation (the bootstrap wizard credentials; if no other password was defined, the default admin / Mudar@123). On first access you must update the account data — password change (12+ characters, uppercase, number and symbol) and profile data — and register the administrator MFA key (FIDO2/WebAuthn or TOTP).',
             route: 'https://your-domain/auth/login',
           },
         ],
@@ -434,7 +461,7 @@ curl -fsS https://your-domain/health           # API responding
         type: 'callout',
         tone: 'warning',
         title: 'First access: use the credentials from the installation process',
-        text: 'The first sign-in uses the login details provided or received during the installation process — the credentials you defined in the bootstrap wizard. If the installer did not ask for another password, use the default admin / Mudar@123. On this first access the following are MANDATORY: (1) updating the data, with the password change and the profile/registration data update; and (2) registering the administrator MFA key (FIDO2/WebAuthn or TOTP). Without these two steps the Console does not unlock the modules.',
+        text: 'The first sign-in uses the login details provided during installation — the credentials defined in the bootstrap wizard. If the installer did not ask for another password, use the default admin / Mudar@123. On first access, the following are required: (1) updating account data, including the password change and the profile data update; and (2) registering the administrator MFA key (FIDO2/WebAuthn or TOTP). The Console keeps modules locked until both steps are complete.',
       },
       {
         type: 'table',
@@ -462,7 +489,7 @@ curl -fsS https://your-domain/health           # API responding
       {
         type: 'callout',
         tone: 'warning',
-        title: 'Do not edit nginx by hand',
+        title: 'Do not edit nginx manually',
         text: 'The installer regenerates /etc/nginx/sites-available/discovery-rmm on every update (keeping a .bak backup). Manual customisations are lost: prefer installer/env variables or a separate include file.',
       },
     ],
@@ -634,7 +661,7 @@ curl -fsS https://your-domain/health           # API responding
         type: 'paragraphs',
         items: [
           'Each field definition has a scope (Agent, Client or Site), a data type (Text, Integer, Decimal, Date, DateTime, Boolean, Dropdown or List) and a set of capabilities that define who may read and write it.',
-          'Capabilities are the heart of the security model: agentRead lets a script read the value from the MDZ_CUSTOM_FIELDS variable; agentWrite lets a script write it back; webRead shows the value in the Console; webEdit allows support to edit it; runtimeAccessMode controls whether the field is available to any script runtime or only to linked scripts.',
+          'Capabilities control field access: agentRead lets a script read the value from the MDZ_CUSTOM_FIELDS variable; agentWrite lets a script write it back; webRead shows the value in the Console; webEdit allows support to edit it; runtimeAccessMode controls whether the field is available to any script runtime or only to linked scripts.',
         ],
       },
       {
@@ -697,7 +724,7 @@ if ($fields.asset_tag) {
       },
       {
         type: 'code',
-        title: 'Real example: collect the AnyDesk ID and TeamViewer ID into custom fields',
+        title: 'Example: collect the AnyDesk ID and TeamViewer ID into custom fields',
         language: 'powershell',
         snippet: `# Automation task -> Action "Run script" -> enable "Collector task"
 # Destination fields: anydesk_id and teamviewer_id (Agent scope, agentWrite enabled)
@@ -772,7 +799,7 @@ exit 0`,
           {
             summary: 'Filter and column in the agent list',
             paragraphs: [
-              'The agent list filters by field/value and the text search also matches the field value — handy to quickly find "which machine has this AnyDesk ID".',
+              'The agent list filters by field/value, and text search also matches the field value — useful for locating a machine by its AnyDesk ID.',
             ],
             route: '/agents',
           },
@@ -786,7 +813,7 @@ exit 0`,
     navLabel: '1.9. Deploy Tokens',
     badge: 'Part 1 · Chapter 9 · Deployment',
     title: 'Deploy Tokens: the key that binds an endpoint to a Client and Site',
-    lead: 'The Deploy Token guarantees multi-tenancy from the very first second: it defines which Client/Site the agent is born into and how long the key stays valid.',
+    lead: 'The Deploy Token binds agent registration to a Client and Site and defines how long the key stays valid.',
     blocks: [
       {
         type: 'steps',
@@ -803,7 +830,7 @@ exit 0`,
           },
           {
             title: '3. Install on the endpoints',
-            description: 'Run the installer silently. The agent registers at POST /api/v1/agent-install/register and receives the definitive mdz_... token.',
+            description: 'Run the installer silently. The agent registers at POST /api/v1/agent-register and receives the definitive mdz_... token.',
           },
           {
             title: '4. Follow the agents coming in',
@@ -951,14 +978,14 @@ makensis ^
     part: 'install',
     navLabel: '1.11. Zero-Touch & post-format recovery',
     badge: 'Part 1 · Chapter 11 · Provisioning',
-    title: 'Zero-Touch: install the Agent with nobody touching the machine',
+    title: 'Zero-Touch: install the Agent without interactive input',
     lead: 'Provision endpoints at the end of the Windows installation (unattend), through GPO or Intune — and recover the binding automatically after a reinstall.',
     blocks: [
       {
         type: 'callout',
         tone: 'info',
-        title: 'The concept in one sentence',
-        text: 'Zero-Touch means the endpoint is born monitored: the installer runs as SYSTEM at the end of Windows setup, with no logon and no operator, and the agent registers itself into the Client/Site defined by the Deploy Token.',
+        title: 'Concept',
+        text: 'With Zero-Touch, the installer runs as SYSTEM at the end of Windows setup, with no logon and no operator, and the agent registers itself into the Client/Site defined by the Deploy Token.',
       },
       {
         type: 'callout',
@@ -1046,8 +1073,9 @@ exit 0`,
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0zerotouch-install.ps1"
 
 # B) GPO — Computer startup script (Computer Configuration > Windows Settings > Scripts > Startup)
-#    copy the installer to \\domain\netlogon\\discovery\\ and point the script at it
-Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.exe" -Wait -ArgumentList @(
+#    copy the installer to the netlogon\\discovery share and point the script at it
+$installer = Join-Path $env:LOGONSERVER 'netlogon\\discovery\\discovery-amd64-installer.exe'
+Start-Process -FilePath $installer -Wait -ArgumentList @(
   '/S','/M','/URL=https://rmm.company.com','/KEY=tok_example_123','/AP=1'
 )
 
@@ -1111,7 +1139,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
             ],
           },
           {
-            summary: 'Post-Format Recovery: the machine is recognised again by itself',
+            summary: 'Post-format recovery: the endpoint is recognized automatically',
             paragraphs: [
               'On machines with TPM 2.0, the agent stores the hardware identity (Endorsement Key + SMBIOS UUID). After reinstalling Windows, the new agent re-associates with the same record instead of creating a duplicate endpoint.',
               'As a result, policies, custom fields, labels and endpoint packages apply again automatically after zero-touch — and because the record already existed, there is no new zero-touch approval to perform.',
@@ -1128,7 +1156,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
     navLabel: '1.12. How the Agent works',
     badge: 'Part 1 · Chapter 12 · Discovery Agent',
     title: 'Dual-binary architecture, lifecycle and Agent capabilities',
-    lead: 'Two binaries with distinct roles: a SYSTEM service doing the heavy lifting and a light UI in the user session talking to the employee.',
+    lead: 'Two binaries with distinct roles: a SYSTEM service that performs privileged operations and a Wails UI in the user session that talks to the employee.',
     blocks: [
       {
         type: 'cards',
@@ -1152,7 +1180,7 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
         items: [
           {
             title: 'Registration with Deploy Token and DPAPI',
-            description: 'On first run the agent sends hostname, OS and MAC/TPM to POST /api/v1/agent-install/register. The returned mdz_... token is encrypted with Windows DPAPI (dpapi:v1:) in a file with an ACL restricted to SYSTEM and Administrators.',
+            description: 'On first run the agent sends hostname, OS and MAC/TPM to POST /api/v1/agent-register. The returned mdz_... token is encrypted with Windows DPAPI (dpapi:v1:) in a file with an ACL restricted to SYSTEM and Administrators.',
           },
           {
             title: 'Phase 1 (~2s) — initial inventory and SQLite WAL',
@@ -1184,9 +1212,9 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
           ['Automation', 'PowerShell, CMD and custom packages with IANA windows', 'Fields through the MDZ_CUSTOM_FIELDS env, no command-line interpolation'],
           ['Zero-Touch and recovery', 'Unattend/GPO/Intune + reassociation by TPM 2.0 EK and SMBIOS UUID', 'After reinstalling, it recovers binding, policies and apps'],
           ['Transparency', 'Interactive chat/remote access notices + floating banner', 'Consent with countdown; banner excluded from capture'],
-          ['P2P network', 'go-libp2p + local mDNS/UDP discovery per Site', 'Shares only SHA-256 verified artefacts'],
+          ['P2P network', 'go-libp2p + local mDNS/UDP discovery, scoped by Client (clientId)', 'Shares only SHA-256 verified artefacts'],
           ['Power and firmware', 'Generic power command (restart, shutdown, cancel, lock) including restart into BIOS/UEFI, plus Wake-on-LAN', 'Immediate and scheduled verbs; the firmware restart requires UEFI boot'],
-          ['On-demand collection', 'Immediate refresh of listening ports, connections, software, printers and hardware', 'Triggered from the Console when the inventory cycle is not enough'],
+          ['On-demand collection', 'Full refresh of hardware, software, printers, listening ports, open connections, startup items and scheduled tasks; the Windows Update scan is optional', 'Triggered from the Console when the inventory cycle is not enough'],
           ['Decommission', 'Command that locates the NSIS uninstaller and runs it elevated, with a persistent 30-day marker', 'One request per process; redelivery does not duplicate the action'],
         ],
       },
@@ -1195,6 +1223,83 @@ Start-Process "$env:LOGONSERVER\netlogon\\discovery\\discovery-amd64-installer.e
         tone: 'tip',
         title: 'How to open local Debug Mode in the Agent',
         text: 'Close the agent from the tray icon (right-click → Exit) and open it again while holding Shift. Debug Mode unlocks local logs, TPM 2.0 EK / SMBIOS UUID identity and every diagnostics tab, even those hidden by server policy.',
+      },
+      {
+        type: 'paragraphs',
+        items: [
+          'Agent self-update has two independent layers: the release repository, managed at /settings/agent-updates, and the effective update policy, read from the AgentUpdatePolicyJson field of the scope configuration. Changing one layer does not replace the other: the screen publishes and promotes versions; the policy decides whether the agent may update, to which version, on which channel and for which percentage of the fleet.',
+          'At /settings/agent-updates, "Sincronizar" updates the release repository and "Sync + Build" generates the Agent build. The Releases list offers "Promover" for a version — the confirmation states that it will be distributed as the promoted release — and the Dashboard de Rollout shows total, updated, pending and failed agents, as well as the most common current version and the latest version. None of these controls changes AgentUpdatePolicyJson.',
+          'The AgentUpdatePolicyJson policy resides in the Server, Client or Site configuration (inherited in the order Server → Client → Site, with the most specific level taking precedence) and is set through the configuration API: PATCH /api/v1/configurations/server, /clients/{clientId} or /sites/{siteId}, with the JSON as a string in the AgentUpdatePolicyJson field. The Console offers no dedicated editor for this JSON; use the scope configuration. The effective configuration simulator (/settings/effective) shows "Atualização do Agente" as a JSON object and indicates its origin (Server, Client or Site).',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'AgentUpdatePolicyJson fields used in Agent self-update',
+        headers: ['Field', 'Effect', 'Values and default'],
+        rows: [
+          ['enabled', 'Enables or disables self-update for the scope.', 'Default: false'],
+          ['channel', 'Release channel considered when selecting the version.', 'Default: stable; must match the channel of a published release'],
+          ['checkOnStartup / checkPeriodically / checkOnSyncManifest', 'Define when the Agent checks for an update: at startup, periodically and when synchronizing the manifest.', 'Booleans; default: true'],
+          ['checkEveryHours', 'Interval of the periodic check, in hours.', '1 to 168; default: 6'],
+          ['targetVersion', 'Preferred target version. If it does not exist in the channel, the most recent release applies.', 'Semantic version; default: empty (latest in the channel)'],
+          ['minimumRequiredVersion', 'Version floor: agents below it receive the update as mandatory (Mandatory).', 'Semantic version; default: empty'],
+          ['allowDeferral / maxDeferralHours', 'Allow the user to defer installation and limit the deferral period.', 'Default: true / 24; maximum 720 hours'],
+          ['preferredArtifactType', 'Preferred artifact type for download.', '0 = Installer, 1 = Portable; default: 1 (Portable)'],
+          ['rolloutPercentage', 'Percentage of the fleet eligible for the rollout.', '0 to 100; default: 100'],
+          ['requireSignatureValidation', 'Requires a valid Authenticode signature on the installer downloaded from an external URL.', 'Boolean; default: false. The official endpoint remains validated by SHA-256'],
+        ],
+      },
+      {
+        type: 'code',
+        title: 'AgentUpdatePolicyJson — example for a 10% fleet pilot',
+        language: 'json',
+        snippet: `{
+  "enabled": true,
+  "channel": "stable",
+  "checkOnStartup": true,
+  "checkPeriodically": true,
+  "checkOnSyncManifest": true,
+  "checkEveryHours": 6,
+  "targetVersion": "1.8.4",
+  "minimumRequiredVersion": "1.8.0",
+  "allowDeferral": true,
+  "maxDeferralHours": 24,
+  "preferredArtifactType": 1,
+  "rolloutPercentage": 10,
+  "requireSignatureValidation": true
+}`,
+      },
+      {
+        type: 'steps',
+        title: 'Gradual Agent rollout (pilot → wider percentage)',
+        items: [
+          {
+            title: '1. Publish and promote the release',
+            description: 'At /settings/agent-updates, run "Sincronizar" and then "Sync + Build". Check the version in the Releases list and use "Promover" to distribute it. The Dashboard de Rollout starts tracking the agents.',
+            route: '/settings/agent-updates',
+          },
+          {
+            title: '2. Configure the policy on the pilot scope',
+            description: 'Write AgentUpdatePolicyJson to the configuration of a pilot Site or Client through the API (PATCH /api/v1/configurations/sites/{siteId} or /clients/{clientId}). Use enabled=true, channel equal to that of the promoted release, targetVersion equal to the promoted version and rolloutPercentage=10. Confirm the origin and the object in /settings/effective.',
+            route: 'API: PATCH /api/v1/configurations/sites/{siteId} · /settings/effective',
+          },
+          {
+            title: '3. Validate eligibility and outcome',
+            description: 'The rollout is deterministic: the server computes SHA-256(agentId) and takes the remainder modulo 100; the agent is eligible when the value is lower than rolloutPercentage. Agents in maintenance are excluded. Follow it in the Dashboard de Rollout and, on the agent detail, use "Atualizar agente" when you need to trigger the update manually. Policy, release availability and rollout eligibility still determine whether the update is applied.',
+            route: '/settings/agent-updates · /agents/:id',
+          },
+          {
+            title: '4. Expand the percentage after the pilot',
+            description: 'If the pilot has no failures, raise rolloutPercentage to 50 and then to 100, keeping the same targetVersion. For a mandatory update, raise minimumRequiredVersion; to pause, use enabled=false (or reduce the percentage to 0).',
+            route: 'API: PATCH /api/v1/configurations/sites/{siteId}',
+          },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Policy limits and defaults',
+        text: 'AgentUpdatePolicy defaults: enabled=false, channel="stable", checkEveryHours=6 (accepted 1–168), rolloutPercentage=100 (0–100), allowDeferral=true, maxDeferralHours=24 (0–720), preferredArtifactType="Portable" and requireSignatureValidation=false; targetVersion and minimumRequiredVersion are optional semantic versions. The validator normalizes the channel to lower case and strips a leading "v" from version fields. The server applies enabled, channel, targetVersion, minimumRequiredVersion, rolloutPercentage and preferredArtifactType when building the manifest; the Agent reads the check flags, checkEveryHours, preferredArtifactType and requireSignatureValidation. In the code reviewed, allowDeferral and maxDeferralHours are validated but not referenced by an enforcement branch — do not treat them as a hard limit without testing your build.',
       },
     ],
   },

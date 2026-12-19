@@ -14,7 +14,7 @@ export const docsEnParts: DocPart[] = [
     id: 'operation',
     label: 'Part 2 · Fleet Operations',
     shortLabel: 'Operations',
-    description: 'The daily work of NOC and IT: fleet, automatic labels, remote access, scripts, automation, software, patches, sensors, alerts, reports and tickets.',
+    description: 'The daily work of NOC and IT: fleet, automatic labels, remote access, scripts, automation, software, patches, sensors, alerts, reports, tickets and identity and access management.',
   },
   {
     id: 'support',
@@ -25,8 +25,8 @@ export const docsEnParts: DocPart[] = [
 ];
 
 const ui: DocsUiCopy = {
-  portalBadge: 'Official Documentation · DiscoveryRMM Ecosystem',
-  portalTitle: 'Guides & Reference',
+  portalBadge: 'Official documentation · DiscoveryRMM',
+  portalTitle: 'Guides and reference',
   backToHome: 'Back to home',
   searchPlaceholder: 'Search chapter or topic...',
   searchLabel: 'Filter documentation chapters',
@@ -37,13 +37,13 @@ const ui: DocsUiCopy = {
   copyErrorLabel: 'Copy failed',
   previousLabel: 'Previous chapter',
   nextLabel: 'Next chapter',
-  repoLinksTitle: 'Repositories & References',
+  repoLinksTitle: 'Repositories and references',
   repoLinks: [
     { label: 'Server (DiscoveryRMM_API)', href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API' },
     { label: 'Windows Agent (Releases)', href: 'https://github.com/pedrostefanogv/DiscoveryRMM_Agent/releases' },
     {
-      label: 'Configuration Guide (API)',
-      href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API/blob/release/docs/CONFIGURATION.md',
+      label: 'API Documentation',
+      href: 'https://github.com/pedrostefanogv/DiscoveryRMM_API/tree/release/docs',
     },
   ],
 };

@@ -10,8 +10,8 @@ export const supportEnSections: DocSection[] = [
     part: 'support',
     navLabel: '3.1. Support chat & live assistance',
     badge: 'Part 3 · Chapter 1 · Real-time service',
-    title: 'Support chat: talk to the user and the technician in real time',
-    lead: 'There are two different chats: the MACHINE chat (no ticket, for quick support) and the TICKET chat (linked to the service request). Both use consent and are recorded.',
+    title: 'Support chat: real-time assistance for end users and technicians',
+    lead: 'There are two different chats: the machine chat (no ticket, for quick support) and the ticket chat (linked to the service request). Both use consent and are recorded.',
     blocks: [
       {
         type: 'table',
@@ -71,7 +71,7 @@ export const supportEnSections: DocSection[] = [
         type: 'callout',
         tone: 'info',
         title: 'Transparency by default',
-        text: 'The user always knows they are being assisted: invite notification, explicit acceptance and a notice during the session. The same principle applies to remote access, with a fixed on-screen banner.',
+        text: 'The user is informed when they are being assisted: invite notification, explicit acceptance and a notice during the session. The same principle applies to remote access, with a fixed on-screen banner.',
       },
     ],
   },
@@ -81,7 +81,7 @@ export const supportEnSections: DocSection[] = [
     navLabel: '3.2. End-user guide (Agent)',
     badge: 'Part 3 · Chapter 2 · Employee',
     title: 'Employee guide: the Discovery Agent on your workstation',
-    lead: 'A simple guide for people who use the computer every day — with no infrastructure jargon.',
+    lead: 'A guide for end users, without infrastructure jargon.',
     blocks: [
       {
         type: 'paragraphs',
@@ -96,7 +96,7 @@ export const supportEnSections: DocSection[] = [
         items: [
           {
             title: '1. Check that everything is connected',
-            description: 'Click the tray icon to see the status. If it shows disconnected, your computer still works normally — the agent reconnects on its own.',
+            description: 'Click the tray icon to see the status. If it shows disconnected, your computer still works normally — the agent reconnects automatically.',
           },
           {
             title: '2. Ask the assistant (AI Chat)',
@@ -108,7 +108,7 @@ export const supportEnSections: DocSection[] = [
           },
           {
             title: '4. Install approved software',
-            description: 'In the App Store, install the applications released by IT with one click, with no administrator password.',
+            description: 'In the App Store, install the applications released by IT without an administrator password.',
           },
           {
             title: '5. Browse the knowledge base',
@@ -132,7 +132,7 @@ export const supportEnSections: DocSection[] = [
         type: 'image',
         file: 'agent-store.png',
         alt: 'Discovery Agent self-service App Store with IT-approved applications',
-        caption: 'In the App Store the employee installs approved software with one click, no administrator password.',
+        caption: 'In the App Store the employee installs approved software without an administrator password.',
       },
       {
         type: 'accordion',
@@ -200,7 +200,7 @@ export const supportEnSections: DocSection[] = [
     navLabel: '3.3. Per-module configuration & inheritance',
     badge: 'Part 3 · Chapter 3 · Configuration',
     title: 'Configure each module and understand scope inheritance',
-    lead: 'Every configuration follows the chain Global → Client → Site → Agent. The Effective screen shows the applied value and where it came from; Audit shows who changed it.',
+    lead: 'Most configuration settings follow the chain Global → Client → Site → Agent. The Effective screen shows the applied value and its origin; Audit shows who changed it.',
     blocks: [
       {
         type: 'callout',
@@ -215,7 +215,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: '1. IAM, authentication and MFA (FIDO2 / TOTP)',
             paragraphs: [
-              'Define roles, granular permissions by ResourceType/ActionType and scope (Global, Client, Site or Agent).',
+              'Define roles and granular permissions by ResourceType/ActionType. Role assignments use Global, Client or Site scope; Agent is a resource scope for policies, sensors, fields and tasks, not a role-assignment level.',
               'The default password policy requires 12+ characters, uppercase, a number and a symbol. FIDO2/WebAuthn or TOTP is mandatory for administrative accounts.',
             ],
             route: '/identity/authentication · /identity/roles · /identity/users',
@@ -265,7 +265,7 @@ export const supportEnSections: DocSection[] = [
             paragraphs: [
               'Register e-mail (SMTP), webhook and web push channels; customise logo and colours in branding.',
               'Define log retention, sensor series retention and periodic cleanup.',
-              'The Agent auto-update policy (channel, window and rollout) lives in /settings/agent-updates; the global server and scope parameters live in /settings/server and /settings/scope.',
+              'The Agent updates screen (/settings/agent-updates) manages releases and the rollout dashboard. The update policy is the AgentUpdatePolicyJson configuration field at the Server/Client/Site scope (inherited configuration; not edited on that screen). The global server and scope parameters live in /settings/server and /settings/scope.',
             ],
             route: '/settings/notifications · /settings/branding · /settings/database-maintenance · /settings/agent-updates · /settings/server · /settings/scope',
           },
@@ -314,7 +314,7 @@ export const supportEnSections: DocSection[] = [
         title: 'Symptoms and how to fix them',
         items: [
           {
-            summary: 'The agent never shows up online in the Console',
+            summary: 'The agent does not appear online in the Console',
             paragraphs: [
               'Confirm the service: Get-Service discovery-service must be Running with StartType Automatic.',
               'Check the local log at %ProgramData%\\Discovery and validate connectivity to the server (curl https://your-domain/health).',
@@ -357,7 +357,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: 'Remote session does not open or is denied',
             paragraphs: [
-              'Check whether your role has the required right (NoProxy=64 blocks the LAN proxy; NoRdp=128 blocks WebRDP).',
+              'Check the permission for the session type and whether the session was started with a restriction flag (NoProxy=64 blocks the LAN proxy; NoRdp=128 blocks WebRDP).',
               'If the policy requires consent, the user must accept the request on the endpoint screen.',
             ],
             route: '/identity/roles · /settings/remote-consent',
@@ -373,7 +373,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: 'Database error: vector extension not found',
             paragraphs: [
-              'Install the pgvector package on the database host and run CREATE EXTENSION IF NOT EXISTS vector; on the configured database.',
+              'Install the pgvector package on the database host and run CREATE EXTENSION IF NOT EXISTS vector on the configured database.',
               'SQLite is not accepted at runtime — do not try to work around the provider.',
             ],
           },
@@ -388,7 +388,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: 'The agent cannot connect because of the server TLS certificate',
             paragraphs: [
-              'When the server certificate is expired, has an incomplete chain or a mismatched name, the agent fails the TLS handshake before it even talks to the API.',
+              'When the server certificate is expired, has an incomplete chain or a mismatched name, the agent fails the TLS handshake before reaching the API.',
               'The server probes the certificates presented by the API and NATS endpoints (Security:AgentConnection:TlsCertificateProbeUrl and NatsTlsCertificateProbeUrl) and stores the captured certificate, letting you compare what the server expects with what it actually presents — useful when only the agents complain and the browser works.',
               'Fix the chain on the reverse proxy (including the intermediate certificate), confirm the host name and revalidate with a pilot endpoint install.',
             ],
@@ -423,13 +423,13 @@ export const supportEnSections: DocSection[] = [
     navLabel: '3.5. End-to-end guides & FAQ',
     badge: 'Part 3 · Chapter 5 · Guides',
     title: 'End-to-end guides, minimal installer checklist and FAQ',
-    lead: 'Three complete playbooks (installer, operator and end user), the minimal installer checklist and the questions that show up in every deployment.',
+    lead: 'Three complete playbooks (installer, operator and end user), the minimal installer checklist and frequently asked questions.',
     blocks: [
       {
         type: 'steps',
         title: 'Guide 1 — For whoever installs (SysAdmin / Infrastructure)',
         items: [
-          { title: '1. Bring up the Linux server with the bootstrap', description: 'Run it on the release channel and validate PostgreSQL + pgvector, NATS JetStream and Redis.' },
+          { title: '1. Bring up the Linux server with the bootstrap', description: 'Run it on the dev channel and validate PostgreSQL + pgvector, NATS JetStream and Redis.' },
           { title: '2. Configure HTTPS and WSS on the reverse proxy', description: 'Expose API/Console on 443 and ensure WebSocket forwarding to /nats.' },
           { title: '3. Do the first login and enrol MFA', description: 'Sign in with admin / Mudar@123, set a strong password and register FIDO2 or TOTP.' },
           { title: '4. Structure Clients and Sites', description: 'Register tenants, units, departments and check the effective configuration.' },
@@ -462,7 +462,7 @@ export const supportEnSections: DocSection[] = [
       },
       {
         type: 'accordion',
-        title: 'FAQ — questions that show up in every deployment',
+        title: 'FAQ — frequently asked questions',
         items: [
           {
             summary: 'Does the agent need internet access?',
@@ -473,7 +473,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: 'Does it work without the server?',
             paragraphs: [
-              'No. The server is the brain: it decides thresholds, policies, tickets and reports. The agent keeps collecting locally and syncs when connectivity returns.',
+              'No. The server evaluates thresholds, policies, tickets and reports. The agent keeps collecting locally and syncs when connectivity returns.',
             ],
           },
           {
@@ -509,7 +509,7 @@ export const supportEnSections: DocSection[] = [
           {
             summary: 'Do I need third-party licences to monitor?',
             paragraphs: [
-              'You do not need to license a third-party agent: collection is native (WMI/CIM, WUA, DXGI, ConPTY) and osquery is optional, used only when the environment already runs it. Remote access tools such as AnyDesk or TeamViewer are optional and can simply be audited by script.',
+              'You do not need to license a third-party agent: collection is native (WMI/CIM, WUA, DXGI, ConPTY) and osquery is optional, used only when the environment already runs it. Remote access tools such as AnyDesk or TeamViewer are optional and can be audited by script.',
             ],
           },
         ],

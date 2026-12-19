@@ -633,6 +633,9 @@ export async function serveSubpath(
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));
+        // Testes fazem fetch de assets sem consumir o corpo; sem encerrar as
+        // conexões ativas, server.close() aguardaria indefinidamente.
+        server.closeAllConnections?.();
       }),
   };
 }
